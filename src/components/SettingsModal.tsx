@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { ArrowLeft, Download, Hash, Trash2, Upload } from 'lucide-react';
+import { ArrowLeft, Download, Hash, Play, Trash2, Upload } from 'lucide-react';
 import { FontPreset } from '../lib/types';
 import { PWAInstallButton } from './PWAUI';
 
@@ -19,6 +19,7 @@ interface SettingsModalProps {
   onExportFull: () => void;
   onExportCatalog: () => void;
   onPickImportFile: (file: File) => void;
+  onReplayIntro: () => void;
 }
 
 export function SettingsModal({
@@ -37,6 +38,7 @@ export function SettingsModal({
   onExportFull,
   onExportCatalog,
   onPickImportFile,
+  onReplayIntro,
 }: SettingsModalProps) {
   const importRef = useRef<HTMLInputElement | null>(null);
   const [confirmClear, setConfirmClear] = useState(false);
@@ -129,6 +131,15 @@ export function SettingsModal({
                 ))}
               </div>
             </div>
+
+            <button
+              type="button"
+              onClick={onReplayIntro}
+              className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl border border-[#e2e8f0] dark:border-[#2a2a2a] bg-white dark:bg-[#141414] text-sm font-semibold hover:bg-[#f1f5f9] dark:hover:bg-[#1a1a1a]"
+            >
+              <Play className="h-4 w-4" />
+              Ver intro de bienvenida
+            </button>
           </section>
 
           <section className="space-y-2.5">

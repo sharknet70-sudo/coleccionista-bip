@@ -84,7 +84,7 @@ export function FlipViewer({ title, frontSrc, backSrc, initialBack = false, onCl
               setZoom(1);
               setShowBack((b) => !b);
             }}
-            className="flex min-h-[44px] items-center gap-2 rounded-xl bg-[#0052cc] px-5 text-sm font-semibold text-white hover:bg-[#0041a3]"
+            className="flex min-h-[44px] items-center gap-2 rounded-xl border border-[#0052cc] bg-[#0052cc] dark:border-[#1e3a5f] dark:bg-[#0a1628] px-5 text-sm font-semibold text-white hover:opacity-90"
           >
             <FlipHorizontal2 className="h-4 w-4" />
             {showBack ? 'Ver anverso' : 'Ver reverso'}

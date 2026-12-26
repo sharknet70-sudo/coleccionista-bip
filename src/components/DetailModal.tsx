@@ -124,24 +124,28 @@ export function DetailModal({
             )}
           </div>
 
-          <section className="rounded-xl border border-[#e2e8f0] dark:border-[#2a2a2a] bg-white dark:bg-[#141414] p-4 space-y-2">
+          <section className="rounded-xl border border-[#e2e8f0] dark:border-[#2a2a2a] bg-white dark:bg-[#141414] p-4 space-y-2.5">
             <div className="flex items-center justify-between gap-2 text-xs">
-              <span className="font-semibold" style={{ color: cat.color }}>
-                {cat.label}
-              </span>
+              <p className="text-sm text-[#1e293b] dark:text-[#f0f0f0]">
+                <span className="font-bold text-[#64748b] dark:text-[#a0a0a0]">Categoría: </span>
+                <span className="font-semibold" style={{ color: cat.color }}>
+                  {cat.label}
+                </span>
+              </p>
               {typeof card.nroOrden === 'number' && (
-                <span className="tabular-nums text-[#64748b] dark:text-[#a0a0a0] font-semibold">
+                <span className="tabular-nums text-[#64748b] dark:text-[#a0a0a0] font-semibold shrink-0">
                   N° de orden {card.nroOrden}
                 </span>
               )}
             </div>
-            <h3 className="text-lg font-bold leading-snug">{card.titulo}</h3>
-            <p className="text-xs text-[#64748b] dark:text-[#a0a0a0] tabular-nums">
-              Lanzamiento: {formatDate(card.fecha)}
+            <p className="text-sm text-[#1e293b] dark:text-[#f0f0f0] tabular-nums">
+              <span className="font-bold text-[#64748b] dark:text-[#a0a0a0]">Lanzamiento: </span>
+              <span>{formatDate(card.fecha)}</span>
             </p>
-            <p className="pt-1.5 text-sm leading-relaxed text-[#334155] dark:text-[#d4d4d8]">
-              {card.descripcion || 'Sin descripción.'}
-            </p>
+            <div className="pt-0.5 text-sm leading-relaxed text-[#334155] dark:text-[#d4d4d8]">
+              <p className="font-bold text-[#64748b] dark:text-[#a0a0a0]">Descripción:</p>
+              <p className="mt-0.5">{card.descripcion || 'Sin descripción.'}</p>
+            </div>
           </section>
 
           <section className="space-y-2.5">
@@ -151,11 +155,11 @@ export function DetailModal({
 
             {card.tengo ? (
               <div className="rounded-xl border border-[#22c55e]/35 bg-[#22c55e]/[0.06] dark:bg-[#22c55e]/[0.09] p-4 space-y-3">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-bold text-[#166534] dark:text-[#4ade80]">
+                <div className="space-y-2">
+                  <span className="block text-xs font-bold text-[#166534] dark:text-[#4ade80]">
                     Vista de mi tarjeta física
                   </span>
-                  {card.estado && <ConditionBar estado={card.estado} />}
+                  <ConditionBar estado={card.estado} />
                 </div>
 
                 {/* Single 3D Flip Card — shows front first, tap or use buttons to flip */}
@@ -240,7 +244,7 @@ export function DetailModal({
                     onClick={() => setFlipped(false)}
                     className={`min-h-[40px] rounded-lg border text-xs font-semibold transition-colors ${
                       !flipped
-                        ? 'border-[#0052cc] bg-[#0052cc] text-white'
+                        ? 'border-[#0052cc] bg-[#0052cc] dark:border-[#1e3a5f] dark:bg-[#0a1628] text-white'
                         : 'border-[#e2e8f0] dark:border-[#2a2a2a] bg-white dark:bg-[#141414] text-[#1e293b] dark:text-[#f0f0f0]'
                     }`}
                   >
@@ -251,7 +255,7 @@ export function DetailModal({
                     onClick={() => setFlipped(true)}
                     className={`min-h-[40px] rounded-lg border text-xs font-semibold transition-colors ${
                       flipped
-                        ? 'border-[#0052cc] bg-[#0052cc] text-white'
+                        ? 'border-[#0052cc] bg-[#0052cc] dark:border-[#1e3a5f] dark:bg-[#0a1628] text-white'
                         : 'border-[#e2e8f0] dark:border-[#2a2a2a] bg-white dark:bg-[#141414] text-[#1e293b] dark:text-[#f0f0f0]'
                     }`}
                   >
@@ -260,7 +264,7 @@ export function DetailModal({
                 </div>
 
                 <div className="flex items-center justify-between border-t border-[#22c55e]/20 pt-2.5 text-xs">
-                  <span className="text-[#64748b] dark:text-[#a0a0a0]">N° Serie</span>
+                  <span className="font-semibold text-[#64748b] dark:text-[#a0a0a0]">N° Serie</span>
                   <span className="font-semibold tabular-nums">
                     {card.numSerie || 'Sin registrar'}
                   </span>

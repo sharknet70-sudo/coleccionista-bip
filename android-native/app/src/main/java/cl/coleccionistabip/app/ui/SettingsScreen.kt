@@ -23,6 +23,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Tag
 import androidx.compose.material.icons.filled.Upload
 import androidx.compose.material3.AlertDialog
@@ -64,7 +65,8 @@ fun SettingsScreen(
     onClearNumbers: () -> Unit,
     onExportFull: () -> Unit,
     onExportCatalog: () -> Unit,
-    onImportBackup: () -> Unit
+    onImportBackup: () -> Unit,
+    onReplayIntro: () -> Unit
 ) {
     BackHandler { onClose() }
     val palette = LocalBipPalette.current
@@ -205,6 +207,20 @@ fun SettingsScreen(
                             }
                         }
                     }
+                }
+
+                OutlinedButton(
+                    onClick = onReplayIntro,
+                    shape = RoundedCornerShape(12.dp),
+                    border = BorderStroke(1.dp, palette.border),
+                    colors = ButtonDefaults.outlinedButtonColors(containerColor = palette.surface),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(46.dp)
+                ) {
+                    Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = palette.textPrimary, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text("Ver intro de bienvenida", color = palette.textPrimary, fontWeight = FontWeight.SemiBold)
                 }
             }
 

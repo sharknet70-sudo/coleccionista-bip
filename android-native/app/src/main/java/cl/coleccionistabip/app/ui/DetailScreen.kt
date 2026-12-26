@@ -210,18 +210,32 @@ fun DetailScreen(
                 ) {
                     Column(
                         modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(
-                                text = cat.label,
-                                color = cat.color,
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.SemiBold
-                            )
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Text(
+                                    text = "Categoría: ",
+                                    color = palette.textSecondary,
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(
+                                    text = cat.label,
+                                    color = cat.color,
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
                             if (card.nroOrden != null) {
                                 Text(
                                     text = "N° de orden ${card.nroOrden}",
@@ -231,24 +245,33 @@ fun DetailScreen(
                                 )
                             }
                         }
-                        Text(
-                            text = card.titulo,
-                            color = palette.textPrimary,
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Text(
-                            text = "Lanzamiento: ${formatDate(card.fecha)}",
-                            color = palette.textSecondary,
-                            fontSize = 12.sp
-                        )
-                        Spacer(Modifier.height(2.dp))
-                        Text(
-                            text = card.descripcion.ifBlank { "Sin descripción." },
-                            color = palette.textPrimary.copy(alpha = 0.88f),
-                            fontSize = 14.sp,
-                            lineHeight = 20.sp
-                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                text = "Lanzamiento: ",
+                                color = palette.textSecondary,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                text = formatDate(card.fecha),
+                                color = palette.textPrimary,
+                                fontSize = 13.sp
+                            )
+                        }
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                text = "Descripción:",
+                                color = palette.textSecondary,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                text = card.descripcion.ifBlank { "Sin descripción." },
+                                color = palette.textPrimary.copy(alpha = 0.88f),
+                                fontSize = 14.sp,
+                                lineHeight = 20.sp
+                            )
+                        }
                     }
                 }
 
@@ -273,20 +296,14 @@ fun DetailScreen(
                             modifier = Modifier.padding(14.dp),
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Text(
                                     text = "Vista de mi tarjeta física",
                                     color = if (palette.isDark) Color(0xFF4ADE80) else Color(0xFF166534),
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold
                                 )
-                                if (!card.estado.isNullOrBlank()) {
-                                    ConditionBar(estado = card.estado)
-                                }
+                                ConditionBar(estado = card.estado)
                             }
 
                             // Single 3D Flip Card
@@ -361,13 +378,14 @@ fun DetailScreen(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
+                                val activeBtnBorder = if (palette.isDark) BorderStroke(1.dp, Color(0xFF1E3A5F)) else null
                                 Button(
                                     onClick = { flipped = false },
                                     shape = RoundedCornerShape(8.dp),
                                     colors = ButtonDefaults.buttonColors(
-                                        containerColor = if (!flipped) palette.primary else palette.surface
+                                        containerColor = if (!flipped) palette.headerBg else palette.surface
                                     ),
-                                    border = if (flipped) BorderStroke(1.dp, palette.border) else null,
+                                    border = if (!flipped) activeBtnBorder else BorderStroke(1.dp, palette.border),
                                     modifier = Modifier
                                         .weight(1f)
                                         .height(40.dp)
@@ -383,9 +401,9 @@ fun DetailScreen(
                                     onClick = { flipped = true },
                                     shape = RoundedCornerShape(8.dp),
                                     colors = ButtonDefaults.buttonColors(
-                                        containerColor = if (flipped) palette.primary else palette.surface
+                                        containerColor = if (flipped) palette.headerBg else palette.surface
                                     ),
-                                    border = if (!flipped) BorderStroke(1.dp, palette.border) else null,
+                                    border = if (flipped) activeBtnBorder else BorderStroke(1.dp, palette.border),
                                     modifier = Modifier
                                         .weight(1f)
                                         .height(40.dp)
@@ -405,7 +423,12 @@ fun DetailScreen(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
-                                Text("N° Serie", color = palette.textSecondary, fontSize = 12.sp)
+                                Text(
+                                    text = "N° Serie",
+                                    color = palette.textSecondary,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
                                 Text(
                                     text = card.numSerie.ifBlank { "Sin registrar" },
                                     color = palette.textPrimary,

@@ -1,6 +1,6 @@
 import { Check, CreditCard, Lock } from 'lucide-react';
 import { BipCard, CONDITIONS } from '../lib/types';
-import { categoryMeta, formatDate, franjaDe } from '../lib/helpers';
+import { categoryMeta, franjaDe } from '../lib/helpers';
 
 interface CardMediaProps {
   src?: string | null;
@@ -66,22 +66,25 @@ interface ConditionBarProps {
 }
 
 export function ConditionBar({ estado }: ConditionBarProps) {
-  if (!estado || !CONDITIONS[estado]) return null;
-  const info = CONDITIONS[estado];
+  const info = estado ? CONDITIONS[estado] : null;
+  const nivel = info ? info.nivel : 0;
   return (
-    <div className="flex items-center gap-1.5">
-      <div className="flex items-center gap-0.5" aria-hidden="true">
+    <div className="space-y-1.5">
+      <div className="flex items-center gap-1" aria-hidden="true">
         {[1, 2, 3].map((n) => (
           <span
             key={n}
-            className="h-1.5 w-3 rounded-sm"
-            style={{ backgroundColor: n <= info.nivel ? info.color : 'rgba(148,163,184,0.35)' }}
+            className="h-2.5 flex-1 rounded-[5px] bg-[#cbd5e1] dark:bg-[#334155]"
+            style={info && n <= nivel ? { backgroundColor: info.color } : undefined}
           />
         ))}
       </div>
-      <span className="text-[11px] font-medium text-[#64748b] dark:text-[#a0a0a0]">
-        {info.nombre}
-      </span>
+      <p className="text-xs font-bold text-[#1e293b] dark:text-[#f0f0f0]">
+        Estado:{' '}
+        <span className={info ? '' : 'font-medium text-[#64748b] dark:text-[#a0a0a0]'}>
+          {info ? info.nombre : 'Sin registrar'}
+        </span>
+      </p>
     </div>
   );
 }
@@ -94,14 +97,14 @@ interface CardGridItemProps {
 }
 
 export function CardGridItem({ card, isRepeatsTab, soloMode, onOpen }: CardGridItemProps) {
-  const banner = franjaDe(card);
+  const banner = isRepeatsTab ? null : franjaDe(card);
   const cat = categoryMeta(card.tipo);
   const isLocked = !isRepeatsTab && !card.tengo;
 
   const borderClass = isRepeatsTab
-    ? 'border-[#b45309]/60 dark:border-[#fbbf24]/50'
+    ? 'border-[#b45309]/65 dark:border-[#fbbf24]/60'
     : card.tengo
-    ? 'border-[#22c55e]/60 dark:border-[#22c55e]/50'
+    ? 'border-[#22c55e]/65 dark:border-[#22c55e]/60'
     : 'border-[#e2e8f0] dark:border-[#2a2a2a]';
 
   const statusCorner = isRepeatsTab ? (
@@ -120,76 +123,63 @@ export function CardGridItem({ card, isRepeatsTab, soloMode, onOpen }: CardGridI
   ) : (
     <span
       aria-label="Bloqueada"
-      className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-[#475569]/80 text-white shadow-sm"
+      className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-[#475569]/85 text-white shadow-sm"
     >
       <Lock className="h-3.5 w-3.5 stroke-[2.2]" />
     </span>
   );
 
-  if (soloMode) {
-    return (
-      <button
-        type="button"
-        onClick={() => onOpen(card)}
-        className={`relative group block w-full overflow-hidden rounded-lg border bg-white dark:bg-[#141414] text-left transition-transform active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-[#0052cc] ${borderClass}`}
-        aria-label={card.titulo}
-      >
-        <CardMedia
-          src={card.imgBase64}
-          alt={card.titulo}
-          bannerText={banner?.texto}
-          bannerColor={banner?.color}
-          rounded={false}
-          dimmed={isLocked}
-        />
-        {statusCorner}
-      </button>
-    );
-  }
+  const noPhotoBg = card.tengo ? cat.color : '#475569';
 
   return (
     <button
       type="button"
       onClick={() => onOpen(card)}
-      className={`group flex w-full flex-col rounded-xl border p-2.5 text-left transition-colors hover:border-[#0052cc]/50 dark:hover:border-[#3b82f6]/60 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-[#0052cc] ${borderClass} ${
-        card.tengo && !isRepeatsTab
-          ? 'bg-[#22c55e]/[0.04] dark:bg-[#22c55e]/[0.07]'
-          : 'bg-white dark:bg-[#141414]'
-      }`}
+      aria-label={card.titulo}
+      className={`relative group block w-full aspect-[1.586/1] overflow-hidden rounded-[10px] border text-center transition-transform active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-[#0052cc] ${borderClass}`}
+      style={card.imgBase64 ? undefined : { backgroundColor: noPhotoBg }}
     >
-      <div className="relative w-full">
-        <CardMedia
+      {card.imgBase64 ? (
+        <img
           src={card.imgBase64}
           alt={card.titulo}
-          bannerText={banner?.texto}
-          bannerColor={banner?.color}
-          dimmed={isLocked}
+          referrerPolicy="no-referrer"
+          loading="lazy"
+          className="h-full w-full object-cover"
         />
-        {typeof card.nroOrden === 'number' && (
-          <span className="absolute left-1.5 top-1.5 rounded bg-black/70 px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-white">
-            #{card.nroOrden}
+      ) : (
+        <div className="flex h-full w-full items-center justify-center px-3 py-3">
+          <span className="line-clamp-3 text-[12.5px] font-bold leading-snug text-white">
+            {card.titulo}
           </span>
-        )}
-        {statusCorner}
-      </div>
-
-      <h3 className="mt-2 line-clamp-2 text-[13px] font-semibold leading-snug text-[#1e293b] dark:text-[#f0f0f0]">
-        {card.titulo}
-      </h3>
-
-      <div className="mt-1 flex items-center gap-1.5 text-[11px] text-[#64748b] dark:text-[#a0a0a0]">
-        <span className="tabular-nums whitespace-nowrap">{formatDate(card.fecha)}</span>
-        <span aria-hidden="true">·</span>
-        <span className="truncate font-medium" style={{ color: cat.color }}>
-          {cat.label}
-        </span>
-      </div>
-
-      {card.tengo && card.estado && !isRepeatsTab && (
-        <div className="mt-1.5">
-          <ConditionBar estado={card.estado} />
         </div>
       )}
+
+      {isLocked && (
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[#0f172a]/32" />
+      )}
+
+      {banner && (
+        <div
+          className="absolute inset-x-0 bottom-0 px-2 py-0.5 text-center text-[9.5px] font-bold tracking-wide text-white uppercase truncate"
+          style={{ backgroundColor: `${banner.color || '#b8860b'}e0` }}
+        >
+          {banner.texto}
+        </div>
+      )}
+
+      {!soloMode && (
+        <span
+          aria-hidden="true"
+          className={`pointer-events-none absolute right-2 text-[10px] font-extrabold text-white/80 drop-shadow-sm ${
+            banner ? 'bottom-5' : 'bottom-1.5'
+          }`}
+        >
+          bip!
+        </span>
+      )}
+
+      {statusCorner}
     </button>
   );
 }

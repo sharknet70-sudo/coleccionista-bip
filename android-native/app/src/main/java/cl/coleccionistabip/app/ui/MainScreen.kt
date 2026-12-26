@@ -22,6 +22,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.BarChart
@@ -42,11 +43,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
@@ -159,7 +160,7 @@ fun MainScreen(
     }
 
     val columns = if (soloMode && isLandscape) soloColumns else 2
-    val categoryLabel = if (category == "Todos") "Categoría: Todas"
+    val categoryLabel = if (category == "Todos") "Todos"
     else CATEGORIES.find { it.key == category }?.plural ?: category
 
     Box(
@@ -168,53 +169,416 @@ fun MainScreen(
             .background(palette.bg)
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
-            // Header
-            Row(
+            // Compact Header + integrated Progress band
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(palette.headerBg)
                     .statusBarsPadding()
-                    .height(56.dp)
-                    .padding(horizontal = 6.dp),
-                verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(onClick = onOpenStats) {
-                    Icon(
-                        imageVector = Icons.Filled.BarChart,
-                        contentDescription = "Estadísticas",
-                        tint = Color.White
-                    )
-                }
-                Text(
-                    text = "Coleccionista bip!",
-                    color = Color.White,
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                Row(
                     modifier = Modifier
-                        .weight(1f)
-                        .padding(horizontal = 4.dp)
-                )
-                IconButton(
-                    onClick = { soloMode = !soloMode },
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(if (soloMode) Color(0x33FFFFFF) else Color.Transparent)
+                        .fillMaxWidth()
+                        .height(44.dp)
+                        .padding(horizontal = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(
-                        imageVector = Icons.Filled.Image,
-                        contentDescription = "Modo solo tarjetas",
-                        tint = if (soloMode) Color(0xFFFDE047) else Color.White
+                    IconButton(
+                        onClick = onOpenStats,
+                        modifier = Modifier.size(36.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.BarChart,
+                            contentDescription = "Estadísticas",
+                            tint = Color.White,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                    // Extra spacer matches right side pair width so title stays nicely centered
+                    Spacer(Modifier.width(36.dp))
+                    Text(
+                        text = "Coleccionista bip!",
+                        color = Color.White,
+                        fontSize = 15.5.sp,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(horizontal = 4.dp)
                     )
+                    IconButton(
+                        onClick = { soloMode = !soloMode },
+                        modifier = Modifier
+                            .size(36.dp)
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(if (soloMode) Color(0x33FFFFFF) else Color.Transparent)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Image,
+                            contentDescription = "Modo solo tarjetas",
+                            tint = if (soloMode) Color(0xFFFDE047) else Color.White,
+                            modifier = Modifier.size(19.dp)
+                        )
+                    }
+                    IconButton(
+                        onClick = onOpenSettings,
+                        modifier = Modifier.size(36.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Settings,
+                            contentDescription = "Configuración",
+                            tint = Color.White,
+                            modifier = Modifier.size(19.dp)
+                        )
+                    }
                 }
-                IconButton(onClick = onOpenSettings) {
-                    Icon(
-                        imageVector = Icons.Filled.Settings,
-                        contentDescription = "Configuración",
-                        tint = Color.White
-                    )
+
+                if (!soloMode) {
+                    // Progress card integrated directly inside the header band
+                    Surface(
+                        shape = RoundedCornerShape(8.dp),
+                        color = palette.surface,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 10.dp, end = 10.dp, bottom = 8.dp)
+                    ) {
+                        Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "Progreso de Colección",
+                                    color = palette.textPrimary,
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(
+                                    text = "$ownedCount de $totalCount ($pct%)",
+                                    color = palette.textPrimary,
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                            Spacer(Modifier.height(4.dp))
+                            LinearProgressIndicator(
+                                progress = { if (totalCount > 0) ownedCount.toFloat() / totalCount.toFloat() else 0f },
+                                color = palette.success,
+                                trackColor = palette.surfaceAlt,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(5.dp)
+                                    .clip(CircleShape)
+                            )
+                        }
+                    }
                 }
+            }
+
+            // Backup reminder banner
+            if (!soloMode && showBackupBanner) {
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = Color(0x1AF59E0B),
+                    border = BorderStroke(1.dp, Color(0x59B45309)),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 10.dp, vertical = 6.dp)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Text(
+                            text = "Hace tiempo que no guardas una copia de seguridad.",
+                            color = palette.amberText,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Button(
+                                onClick = onQuickExport,
+                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFB45309)),
+                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                                shape = RoundedCornerShape(6.dp),
+                                modifier = Modifier.height(28.dp)
+                            ) {
+                                Text("Guardar respaldo", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                            }
+                            TextButton(
+                                onClick = onSnoozeBackup,
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+                                modifier = Modifier.height(28.dp)
+                            ) {
+                                Text("Más tarde", color = palette.textSecondary, fontSize = 11.sp)
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (!soloMode) {
+                // Flush 1-row 4-Tab bar
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(palette.surface)
+                ) {
+                    Row(modifier = Modifier.fillMaxWidth()) {
+                        AlbumTab.entries.forEach { t ->
+                            val active = tab == t
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(42.dp)
+                                    .background(if (active) palette.primarySoft else Color.Transparent)
+                                    .clickable { tab = t },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.Center,
+                                    modifier = Modifier.padding(horizontal = 2.dp)
+                                ) {
+                                    Text(text = t.icon, fontSize = 12.sp, lineHeight = 13.sp)
+                                    Text(
+                                        text = t.label,
+                                        color = if (active) palette.primary else palette.textSecondary,
+                                        fontSize = 9.5.sp,
+                                        lineHeight = 11.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                                if (active) {
+                                    Box(
+                                        modifier = Modifier
+                                            .align(Alignment.BottomCenter)
+                                            .fillMaxWidth()
+                                            .height(2.5.dp)
+                                            .background(palette.primary)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                    HorizontalDivider(thickness = 1.5.dp, color = palette.border)
+                }
+
+                // Compact Search + inline Filter toolbar
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(palette.surface)
+                        .padding(horizontal = 10.dp, vertical = 6.dp),
+                    verticalArrangement = Arrangement.spacedBy(5.dp)
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(8.dp),
+                        color = palette.surfaceAlt,
+                        border = BorderStroke(1.dp, palette.border),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(32.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(horizontal = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                Icons.Filled.Search,
+                                contentDescription = null,
+                                tint = palette.textMuted,
+                                modifier = Modifier.size(15.dp)
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Box(
+                                modifier = Modifier.weight(1f),
+                                contentAlignment = Alignment.CenterStart
+                            ) {
+                                if (search.isEmpty()) {
+                                    Text(
+                                        text = "Buscar tarjeta...",
+                                        color = palette.textMuted,
+                                        fontSize = 12.sp
+                                    )
+                                }
+                                BasicTextField(
+                                    value = search,
+                                    onValueChange = { search = it },
+                                    singleLine = true,
+                                    textStyle = TextStyle(
+                                        color = palette.textPrimary,
+                                        fontSize = 12.sp
+                                    ),
+                                    cursorBrush = SolidColor(palette.primary),
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            }
+                            if (search.isNotEmpty()) {
+                                IconButton(
+                                    onClick = { search = "" },
+                                    modifier = Modifier.size(24.dp)
+                                ) {
+                                    Icon(
+                                        Icons.Filled.Close,
+                                        contentDescription = "Limpiar",
+                                        tint = palette.textMuted,
+                                        modifier = Modifier.size(14.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(
+                            modifier = Modifier.weight(1f),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Text(
+                                text = "Orden:",
+                                color = palette.textSecondary,
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1
+                            )
+                            Box(modifier = Modifier.weight(1f)) {
+                                Surface(
+                                    onClick = { showSortMenu = true },
+                                    shape = RoundedCornerShape(6.dp),
+                                    color = palette.surface,
+                                    border = BorderStroke(1.dp, palette.border),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(28.dp)
+                                ) {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .padding(horizontal = 6.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.SpaceBetween
+                                    ) {
+                                        Text(
+                                            text = sortOrder.label,
+                                            color = palette.textPrimary,
+                                            fontSize = 10.5.sp,
+                                            fontWeight = FontWeight.Medium,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                        Icon(
+                                            Icons.Filled.ExpandMore,
+                                            contentDescription = null,
+                                            tint = palette.textSecondary,
+                                            modifier = Modifier.size(15.dp)
+                                        )
+                                    }
+                                }
+                                DropdownMenu(
+                                    expanded = showSortMenu,
+                                    onDismissRequest = { showSortMenu = false },
+                                    modifier = Modifier.background(palette.surface)
+                                ) {
+                                    SortOrder.entries.forEach { o ->
+                                        DropdownMenuItem(
+                                            text = { Text(o.label, color = palette.textPrimary, fontSize = 13.sp) },
+                                            onClick = {
+                                                showSortMenu = false
+                                                onSortChange(o)
+                                            }
+                                        )
+                                    }
+                                }
+                            }
+                        }
+
+                        Row(
+                            modifier = Modifier.weight(1f),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Text(
+                                text = "Categoría:",
+                                color = palette.textSecondary,
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1
+                            )
+                            Box(modifier = Modifier.weight(1f)) {
+                                Surface(
+                                    onClick = { showCategoryMenu = true },
+                                    shape = RoundedCornerShape(6.dp),
+                                    color = palette.surface,
+                                    border = BorderStroke(1.dp, palette.border),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(28.dp)
+                                ) {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .padding(horizontal = 6.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.SpaceBetween
+                                    ) {
+                                        Text(
+                                            text = categoryLabel,
+                                            color = palette.textPrimary,
+                                            fontSize = 10.5.sp,
+                                            fontWeight = FontWeight.Medium,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                        Icon(
+                                            Icons.Filled.ExpandMore,
+                                            contentDescription = null,
+                                            tint = palette.textSecondary,
+                                            modifier = Modifier.size(15.dp)
+                                        )
+                                    }
+                                }
+                                DropdownMenu(
+                                    expanded = showCategoryMenu,
+                                    onDismissRequest = { showCategoryMenu = false },
+                                    modifier = Modifier.background(palette.surface)
+                                ) {
+                                    DropdownMenuItem(
+                                        text = { Text("Todos", color = palette.textPrimary, fontSize = 13.sp) },
+                                        onClick = {
+                                            showCategoryMenu = false
+                                            category = "Todos"
+                                        }
+                                    )
+                                    CATEGORIES.forEach { c ->
+                                        DropdownMenuItem(
+                                            text = { Text(c.plural, color = c.color, fontSize = 13.sp, fontWeight = FontWeight.Medium) },
+                                            onClick = {
+                                                showCategoryMenu = false
+                                                category = c.key
+                                            }
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                HorizontalDivider(color = palette.border)
             }
 
             LazyColumn(
@@ -222,276 +586,13 @@ fun MainScreen(
                     .weight(1f)
                     .fillMaxWidth(),
                 contentPadding = PaddingValues(
-                    start = 12.dp,
-                    end = 12.dp,
-                    top = 12.dp,
-                    bottom = 96.dp
+                    start = 10.dp,
+                    end = 10.dp,
+                    top = 10.dp,
+                    bottom = 88.dp
                 ),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                if (!soloMode) {
-                    // Progress card
-                    item(key = "progress") {
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = palette.surface,
-                            border = BorderStroke(1.dp, palette.border),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween
-                                ) {
-                                    Text(
-                                        text = "Progreso de colección",
-                                        color = palette.textSecondary,
-                                        fontSize = 12.sp,
-                                        fontWeight = FontWeight.Medium
-                                    )
-                                    Text(
-                                        text = "$ownedCount de $totalCount ($pct%)",
-                                        color = palette.textPrimary,
-                                        fontSize = 12.sp,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                }
-                                Spacer(Modifier.height(8.dp))
-                                LinearProgressIndicator(
-                                    progress = { if (totalCount > 0) ownedCount.toFloat() / totalCount.toFloat() else 0f },
-                                    color = palette.success,
-                                    trackColor = palette.surfaceAlt,
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .height(8.dp)
-                                        .clip(CircleShape)
-                                )
-                            }
-                        }
-                    }
-
-                    // Backup reminder
-                    if (showBackupBanner) {
-                        item(key = "backup_banner") {
-                            Surface(
-                                shape = RoundedCornerShape(12.dp),
-                                color = Color(0x1AF59E0B),
-                                border = BorderStroke(1.dp, Color(0x59B45309)),
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Column(
-                                    modifier = Modifier.padding(12.dp),
-                                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    Text(
-                                        text = "Hace tiempo que no guardas una copia de seguridad.",
-                                        color = palette.amberText,
-                                        fontSize = 12.sp,
-                                        fontWeight = FontWeight.SemiBold
-                                    )
-                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        Button(
-                                            onClick = onQuickExport,
-                                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFB45309)),
-                                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                                            shape = RoundedCornerShape(8.dp)
-                                        ) {
-                                            Text("Guardar respaldo", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                                        }
-                                        TextButton(onClick = onSnoozeBackup) {
-                                            Text("Más tarde", color = palette.textSecondary, fontSize = 12.sp)
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    // 4 Tabs with icons
-                    item(key = "tabs") {
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = palette.surface,
-                            border = BorderStroke(1.dp, palette.border),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Row(modifier = Modifier.fillMaxWidth()) {
-                                AlbumTab.entries.forEach { t ->
-                                    val active = tab == t
-                                    Box(
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .height(54.dp)
-                                            .background(if (active) palette.primarySoft else Color.Transparent)
-                                            .clickable { tab = t },
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Column(
-                                            horizontalAlignment = Alignment.CenterHorizontally,
-                                            verticalArrangement = Arrangement.Center,
-                                            modifier = Modifier.padding(horizontal = 2.dp)
-                                        ) {
-                                            Text(text = t.icon, fontSize = 14.sp)
-                                            Text(
-                                                text = t.label,
-                                                color = if (active) palette.primary else palette.textSecondary,
-                                                fontSize = 10.5.sp,
-                                                fontWeight = FontWeight.SemiBold,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis
-                                            )
-                                        }
-                                        if (active) {
-                                            Box(
-                                                modifier = Modifier
-                                                    .align(Alignment.BottomCenter)
-                                                    .fillMaxWidth()
-                                                    .height(3.dp)
-                                                    .background(palette.primary)
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    // Search + sort + category filters
-                    item(key = "filters") {
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            OutlinedTextField(
-                                value = search,
-                                onValueChange = { search = it },
-                                placeholder = { Text("Buscar tarjeta...", fontSize = 14.sp, color = palette.textMuted) },
-                                leadingIcon = {
-                                    Icon(Icons.Filled.Search, contentDescription = null, tint = palette.textMuted)
-                                },
-                                trailingIcon = if (search.isNotEmpty()) {
-                                    {
-                                        IconButton(onClick = { search = "" }) {
-                                            Icon(Icons.Filled.Close, contentDescription = "Limpiar", tint = palette.textMuted)
-                                        }
-                                    }
-                                } else null,
-                                singleLine = true,
-                                shape = RoundedCornerShape(12.dp),
-                                colors = OutlinedTextFieldDefaults.colors(
-                                    focusedContainerColor = palette.surface,
-                                    unfocusedContainerColor = palette.surface,
-                                    focusedBorderColor = palette.primary,
-                                    unfocusedBorderColor = palette.border,
-                                    focusedTextColor = palette.textPrimary,
-                                    unfocusedTextColor = palette.textPrimary
-                                ),
-                                modifier = Modifier.fillMaxWidth()
-                            )
-
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                Box(modifier = Modifier.weight(1f)) {
-                                    Surface(
-                                        onClick = { showSortMenu = true },
-                                        shape = RoundedCornerShape(12.dp),
-                                        color = palette.surface,
-                                        border = BorderStroke(1.dp, palette.border),
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .height(44.dp)
-                                    ) {
-                                        Row(
-                                            modifier = Modifier
-                                                .fillMaxSize()
-                                                .padding(horizontal = 12.dp),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.SpaceBetween
-                                        ) {
-                                            Text(
-                                                text = "Orden: ${sortOrder.label}",
-                                                color = palette.textPrimary,
-                                                fontSize = 12.sp,
-                                                fontWeight = FontWeight.SemiBold,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis,
-                                                modifier = Modifier.weight(1f)
-                                            )
-                                            Icon(Icons.Filled.ExpandMore, contentDescription = null, tint = palette.textSecondary, modifier = Modifier.size(18.dp))
-                                        }
-                                    }
-                                    DropdownMenu(
-                                        expanded = showSortMenu,
-                                        onDismissRequest = { showSortMenu = false },
-                                        modifier = Modifier.background(palette.surface)
-                                    ) {
-                                        SortOrder.entries.forEach { o ->
-                                            DropdownMenuItem(
-                                                text = { Text(o.label, color = palette.textPrimary, fontSize = 13.sp) },
-                                                onClick = {
-                                                    showSortMenu = false
-                                                    onSortChange(o)
-                                                }
-                                            )
-                                        }
-                                    }
-                                }
-
-                                Box(modifier = Modifier.weight(1f)) {
-                                    Surface(
-                                        onClick = { showCategoryMenu = true },
-                                        shape = RoundedCornerShape(12.dp),
-                                        color = palette.surface,
-                                        border = BorderStroke(1.dp, palette.border),
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .height(44.dp)
-                                    ) {
-                                        Row(
-                                            modifier = Modifier
-                                                .fillMaxSize()
-                                                .padding(horizontal = 12.dp),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.SpaceBetween
-                                        ) {
-                                            Text(
-                                                text = categoryLabel,
-                                                color = palette.textPrimary,
-                                                fontSize = 12.sp,
-                                                fontWeight = FontWeight.SemiBold,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis,
-                                                modifier = Modifier.weight(1f)
-                                            )
-                                            Icon(Icons.Filled.ExpandMore, contentDescription = null, tint = palette.textSecondary, modifier = Modifier.size(18.dp))
-                                        }
-                                    }
-                                    DropdownMenu(
-                                        expanded = showCategoryMenu,
-                                        onDismissRequest = { showCategoryMenu = false },
-                                        modifier = Modifier.background(palette.surface)
-                                    ) {
-                                        DropdownMenuItem(
-                                            text = { Text("Todas", color = palette.textPrimary, fontSize = 13.sp) },
-                                            onClick = {
-                                                showCategoryMenu = false
-                                                category = "Todos"
-                                            }
-                                        )
-                                        CATEGORIES.forEach { c ->
-                                            DropdownMenuItem(
-                                                text = { Text(c.plural, color = c.color, fontSize = 13.sp, fontWeight = FontWeight.Medium) },
-                                                onClick = {
-                                                    showCategoryMenu = false
-                                                    category = c.key
-                                                }
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
 
                 // Content area
                 when {
@@ -686,14 +787,14 @@ fun MainScreen(
         if (!soloMode) {
             FloatingActionButton(
                 onClick = onAddCard,
-                containerColor = palette.primary,
-                contentColor = Color.White,
+                containerColor = if (palette.isDark) Color(0xFFFACC15) else palette.primary,
+                contentColor = if (palette.isDark) Color(0xFF0A0A0A) else Color.White,
                 shape = CircleShape,
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .navigationBarsPadding()
-                    .padding(end = 18.dp, bottom = 18.dp)
-                    .size(56.dp)
+                    .padding(end = 16.dp, bottom = 16.dp)
+                    .size(52.dp)
             ) {
                 Icon(Icons.Filled.Add, contentDescription = "Agregar tarjeta", modifier = Modifier.size(26.dp))
             }

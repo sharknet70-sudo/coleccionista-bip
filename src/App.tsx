@@ -50,6 +50,7 @@ import { StatsModal } from './components/StatsModal';
 import { SettingsModal } from './components/SettingsModal';
 import { FlipViewer } from './components/FlipViewer';
 import { OfflineBanner, PWAInstallButton } from './components/PWAUI';
+import { SplashIntro } from './components/SplashIntro';
 
 const TABS: { key: AlbumTab; icon: string; label: string }[] = [
   { key: 'catalogo', icon: '📋', label: 'Catálogo' },
@@ -62,6 +63,7 @@ export default function App() {
   const [cards, setCards] = useState<BipCard[]>([]);
   const [photoCount, setPhotoCount] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [showIntro, setShowIntro] = useState(true);
 
   const [darkMode, setDarkMode] = useState(() => lsGet('bip_dark') === '1');
   const [fontPreset, setFontPreset] = useState<FontPreset>(() => {
@@ -468,107 +470,112 @@ export default function App() {
 
   const gridClasses = soloMode
     ? soloColumns === 4
-      ? 'grid grid-cols-2 landscape:grid-cols-4 gap-2.5'
-      : 'grid grid-cols-2 landscape:grid-cols-3 gap-2.5'
-    : 'grid grid-cols-2 gap-3';
+      ? 'grid grid-cols-2 landscape:grid-cols-4 gap-2'
+      : 'grid grid-cols-2 landscape:grid-cols-3 gap-2'
+    : 'grid grid-cols-2 gap-2.5';
 
   return (
     <div className="min-h-screen bg-[#f8fafc] dark:bg-[#0a0a0a] text-[#1e293b] dark:text-[#f0f0f0] transition-colors">
-      {/* Header matching Coleccionista bip! */}
-      <header className="sticky top-0 z-30 bg-[#0052cc] dark:bg-[#0a1628] text-white shadow-sm pt-safe">
-        <div className="mx-auto flex h-14 max-w-3xl items-center justify-between gap-2 px-3 sm:px-5">
-          <div className="flex items-center gap-2.5 min-w-0">
+      {/* Compact Header + integrated Progress + flush 1-row Tabs + slim Toolbar */}
+      <div className="sticky top-0 z-30 shadow-xs">
+        <header className="bg-[#0052cc] dark:bg-[#0a1628] text-white pt-safe">
+          <div className="mx-auto flex h-[44px] max-w-3xl items-center justify-between gap-1 px-2">
             <button
               type="button"
               onClick={() => setShowStats(true)}
               aria-label="Estadísticas"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg hover:bg-white/15"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg hover:bg-white/15"
             >
-              <BarChart3 className="h-5 w-5" />
+              <BarChart3 className="h-[18px] w-[18px]" />
             </button>
-            <h1 className="truncate text-base sm:text-lg font-bold tracking-tight whitespace-nowrap">
+
+            <h1 className="flex-1 truncate text-center text-[15px] sm:text-base font-bold tracking-tight whitespace-nowrap px-1">
               Coleccionista bip!
             </h1>
-          </div>
 
-          <div className="flex items-center gap-1.5 shrink-0">
-            <PWAInstallButton compact />
-            <button
-              type="button"
-              onClick={() => setSoloMode((v) => !v)}
-              aria-label="Modo solo tarjetas"
-              title="Modo solo tarjetas"
-              className={`flex h-10 w-10 items-center justify-center rounded-lg hover:bg-white/15 ${
-                soloMode ? 'bg-white/20 text-[#fde047]' : ''
-              }`}
-            >
-              <ImageIcon className="h-5 w-5" />
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowSettings(true)}
-              aria-label="Configuración"
-              className="flex h-10 w-10 items-center justify-center rounded-lg hover:bg-white/15"
-            >
-              <Settings className="h-5 w-5" />
-            </button>
-          </div>
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-3xl px-3 sm:px-5 pb-28">
-        {!soloMode && (
-          <div className="space-y-3 pt-3">
-            {/* Progress bar card */}
-            <div className="rounded-xl border border-[#e2e8f0] dark:border-[#2a2a2a] bg-white dark:bg-[#141414] px-4 py-3">
-              <div className="flex items-center justify-between text-xs font-medium">
-                <span className="text-[#64748b] dark:text-[#a0a0a0]">Progreso de colección</span>
-                <span className="font-bold tabular-nums">
-                  {ownedCount} de {totalCount} ({pct}%)
-                </span>
-              </div>
-              <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[#f1f5f9] dark:bg-[#1a1a1a]">
-                <div
-                  className="h-full rounded-full bg-[#22c55e] transition-all duration-300"
-                  style={{ width: `${pct}%` }}
-                />
-              </div>
+            <div className="flex items-center gap-0.5 shrink-0">
+              <PWAInstallButton compact />
+              <button
+                type="button"
+                onClick={() => setSoloMode((v) => !v)}
+                aria-label="Modo solo tarjetas"
+                title="Modo solo tarjetas"
+                className={`flex h-9 w-9 items-center justify-center rounded-lg hover:bg-white/15 ${
+                  soloMode ? 'bg-white/20 text-[#fde047]' : ''
+                }`}
+              >
+                <ImageIcon className="h-[18px] w-[18px]" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowSettings(true)}
+                aria-label="Configuración"
+                className="flex h-9 w-9 items-center justify-center rounded-lg hover:bg-white/15"
+              >
+                <Settings className="h-[18px] w-[18px]" />
+              </button>
             </div>
+          </div>
 
-            {/* Backup reminder banner */}
-            {showBackupBanner && (
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#b45309]/35 bg-[#f59e0b]/10 px-4 py-2.5 text-xs">
-                <span className="font-semibold text-[#92400e] dark:text-[#fbbf24]">
-                  Hace tiempo que no guardas una copia de seguridad.
-                </span>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => handleExport(false)}
-                    className="rounded-lg bg-[#b45309] px-3 py-1.5 font-semibold text-white hover:bg-[#92400e]"
-                  >
-                    Guardar respaldo
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const until = Date.now() + 7 * 24 * 60 * 60 * 1000;
-                      setSnoozeUntil(until);
-                      lsSet('BACKUP_SNOOZE_UNTIL', String(until));
-                    }}
-                    className="px-2 py-1.5 font-medium text-[#64748b] dark:text-[#a0a0a0]"
-                  >
-                    Más tarde
-                  </button>
+          {/* Progress bar integrated directly inside the header band */}
+          {!soloMode && (
+            <div className="mx-auto max-w-3xl px-2.5 pb-2">
+              <div className="rounded-lg bg-white dark:bg-[#141414] px-2.5 py-1.5">
+                <div className="flex items-center justify-between text-[11px] font-bold leading-tight text-[#1e293b] dark:text-[#f0f0f0]">
+                  <span>Progreso de Colección</span>
+                  <span className="tabular-nums">
+                    {ownedCount} de {totalCount} ({pct}%)
+                  </span>
+                </div>
+                <div className="mt-1 h-[5px] w-full overflow-hidden rounded-full bg-[#e2e8f0] dark:bg-[#2a2a2a]">
+                  <div
+                    className="h-full rounded-full bg-[#22c55e] transition-all duration-300"
+                    style={{ width: `${pct}%` }}
+                  />
                 </div>
               </div>
-            )}
+            </div>
+          )}
+        </header>
 
-            {/* 4 Tabs */}
-            <nav
-              aria-label="Vistas del álbum"
-              className="grid grid-cols-4 rounded-xl border border-[#e2e8f0] dark:border-[#2a2a2a] bg-white dark:bg-[#141414] overflow-hidden"
-            >
+        {/* Backup reminder banner */}
+        {!soloMode && showBackupBanner && (
+          <div className="bg-[#f8fafc] dark:bg-[#0a0a0a] px-2.5 pt-1.5">
+            <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-2 rounded-lg border border-[#b45309]/40 bg-[#f59e0b]/12 px-2.5 py-1.5 text-[11px]">
+              <span className="font-semibold text-[#92400e] dark:text-[#fbbf24]">
+                Hace tiempo que no guardas una copia de seguridad.
+              </span>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => handleExport(false)}
+                  className="rounded-md bg-[#b45309] px-2.5 py-1 font-semibold text-white hover:bg-[#92400e]"
+                >
+                  Guardar respaldo
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const until = Date.now() + 7 * 24 * 60 * 60 * 1000;
+                    setSnoozeUntil(until);
+                    lsSet('BACKUP_SNOOZE_UNTIL', String(until));
+                  }}
+                  className="px-1.5 py-1 font-medium text-[#64748b] dark:text-[#a0a0a0]"
+                >
+                  Más tarde
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Flush 1-row 4-Tab Bar */}
+        {!soloMode && (
+          <nav
+            aria-label="Vistas del álbum"
+            className="border-b-2 border-[#e2e8f0] dark:border-[#2a2a2a] bg-white dark:bg-[#141414]"
+          >
+            <div className="mx-auto grid max-w-3xl grid-cols-4">
               {TABS.map((t) => {
                 const active = tab === t.key;
                 return (
@@ -576,81 +583,103 @@ export default function App() {
                     key={t.key}
                     type="button"
                     onClick={() => setTab(t.key)}
-                    className={`relative flex min-h-[52px] flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 px-1 text-[11px] sm:text-xs font-semibold transition-colors whitespace-nowrap truncate ${
+                    className={`relative flex h-[42px] flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 px-0.5 text-[9.5px] sm:text-[11px] font-bold leading-none transition-colors whitespace-nowrap truncate ${
                       active
-                        ? 'text-[#0052cc] dark:text-[#3b82f6] bg-[#dbeafe]/35 dark:bg-[#1a2a4a]/50'
+                        ? 'text-[#0052cc] dark:text-[#3b82f6] bg-[#dbeafe]/25 dark:bg-[#1a2a4a]/40'
                         : 'text-[#64748b] dark:text-[#a0a0a0] hover:bg-[#f1f5f9] dark:hover:bg-[#1a1a1a]'
                     }`}
                   >
-                    <span aria-hidden="true" className="text-sm leading-none">
+                    <span aria-hidden="true" className="text-[12px] leading-none">
                       {t.icon}
                     </span>
                     <span className="truncate max-w-full">{t.label}</span>
                     {active && (
-                      <span className="absolute inset-x-0 bottom-0 h-[3px] bg-[#0052cc] dark:bg-[#3b82f6]" />
+                      <span className="absolute inset-x-0 bottom-[-2px] h-[2.5px] bg-[#0052cc] dark:bg-[#3b82f6]" />
                     )}
                   </button>
                 );
               })}
-            </nav>
+            </div>
+          </nav>
+        )}
 
-            {/* Search and filters */}
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+        {/* Compact Search & Filter Toolbar */}
+        {!soloMode && (
+          <div className="border-b border-[#e2e8f0] dark:border-[#2a2a2a] bg-white dark:bg-[#141414]">
+            <div className="mx-auto flex max-w-3xl flex-col gap-1.5 px-2.5 py-1.5 sm:flex-row sm:items-center">
               <div className="relative flex-1">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#94a3b8]" />
+                <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#94a3b8]" />
                 <input
                   type="text"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Buscar tarjeta..."
-                  className="w-full min-h-[44px] rounded-xl border border-[#e2e8f0] dark:border-[#2a2a2a] bg-white dark:bg-[#141414] pl-9 pr-9 text-sm outline-none focus:border-[#0052cc] dark:focus:border-[#3b82f6]"
+                  className="w-full h-[32px] rounded-lg border border-[#e2e8f0] dark:border-[#2a2a2a] bg-[#f1f5f9] dark:bg-[#1e1e1e] pl-8 pr-7 text-[12px] outline-none focus:border-[#0052cc] dark:focus:border-[#3b82f6]"
                 />
                 {search && (
                   <button
                     type="button"
                     onClick={() => setSearch('')}
                     aria-label="Limpiar búsqueda"
-                    className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center text-[#94a3b8]"
+                    className="absolute right-1 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center text-[#94a3b8]"
                   >
-                    <X className="h-4 w-4" />
+                    <X className="h-3.5 w-3.5" />
                   </button>
                 )}
               </div>
 
-              <div className="grid grid-cols-2 gap-2 sm:flex sm:shrink-0">
-                <select
-                  aria-label="Ordenar por"
-                  value={sortOrder}
-                  onChange={(e) => setSortOrder(e.target.value as SortOrder)}
-                  className="min-h-[44px] rounded-xl border border-[#e2e8f0] dark:border-[#2a2a2a] bg-white dark:bg-[#141414] px-3 text-xs font-semibold outline-none focus:border-[#0052cc]"
-                >
-                  {SORT_OPTIONS.map((o) => (
-                    <option key={o.key} value={o.key}>
-                      Orden: {o.label}
-                    </option>
-                  ))}
-                </select>
+              <div className="flex items-center gap-1.5 sm:shrink-0">
+                <div className="flex min-w-0 flex-1 items-center gap-1">
+                  <label
+                    htmlFor="sort-select"
+                    className="shrink-0 text-[10px] font-bold text-[#64748b] dark:text-[#a0a0a0]"
+                  >
+                    Orden:
+                  </label>
+                  <select
+                    id="sort-select"
+                    value={sortOrder}
+                    onChange={(e) => setSortOrder(e.target.value as SortOrder)}
+                    className="h-[28px] min-w-0 flex-1 rounded-md border border-[#cbd5e1] dark:border-[#333333] bg-white dark:bg-[#141414] px-1.5 text-[10.5px] font-medium outline-none focus:border-[#0052cc]"
+                  >
+                    {SORT_OPTIONS.map((o) => (
+                      <option key={o.key} value={o.key}>
+                        {o.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
 
-                <select
-                  aria-label="Filtrar categoría"
-                  value={category}
-                  onChange={(e) => setCategory(e.target.value)}
-                  className="min-h-[44px] rounded-xl border border-[#e2e8f0] dark:border-[#2a2a2a] bg-white dark:bg-[#141414] px-3 text-xs font-semibold outline-none focus:border-[#0052cc]"
-                >
-                  <option value="Todos">Categoría: Todas</option>
-                  {CATEGORIES.map((c) => (
-                    <option key={c.key} value={c.key}>
-                      {c.plural}
-                    </option>
-                  ))}
-                </select>
+                <div className="flex min-w-0 flex-1 items-center gap-1">
+                  <label
+                    htmlFor="cat-select"
+                    className="shrink-0 text-[10px] font-bold text-[#64748b] dark:text-[#a0a0a0]"
+                  >
+                    Categoría:
+                  </label>
+                  <select
+                    id="cat-select"
+                    value={category}
+                    onChange={(e) => setCategory(e.target.value)}
+                    className="h-[28px] min-w-0 flex-1 rounded-md border border-[#cbd5e1] dark:border-[#333333] bg-white dark:bg-[#141414] px-1.5 text-[10.5px] font-medium outline-none focus:border-[#0052cc]"
+                  >
+                    <option value="Todos">Todos</option>
+                    {CATEGORIES.map((c) => (
+                      <option key={c.key} value={c.key}>
+                        {c.plural}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
             </div>
           </div>
         )}
+      </div>
 
+      <main className="mx-auto max-w-3xl px-2.5 sm:px-4 pb-24">
         {/* Content */}
-        <div className="mt-4">
+        <div className="pt-2.5">
           {loading ? (
             <div className="py-20 text-center text-sm text-[#64748b] dark:text-[#a0a0a0]">
               Cargando tu álbum…
@@ -774,7 +803,7 @@ export default function App() {
           type="button"
           onClick={() => setEditCard({ open: true, card: null })}
           aria-label="Agregar tarjeta"
-          className="fixed bottom-5 right-5 z-20 flex h-14 w-14 items-center justify-center rounded-full bg-[#0052cc] dark:bg-[#3b82f6] text-white shadow-lg transition-transform hover:scale-105 active:scale-95"
+          className="fixed bottom-4 right-4 z-20 flex h-[52px] w-[52px] items-center justify-center rounded-full bg-[#0052cc] text-white dark:bg-[#facc15] dark:text-[#0a0a0a] shadow-lg transition-transform hover:scale-105 active:scale-95"
         >
           <Plus className="h-6 w-6" />
         </button>
@@ -832,6 +861,10 @@ export default function App() {
           onExportFull={() => handleExport(false)}
           onExportCatalog={() => handleExport(true)}
           onPickImportFile={handlePickImportFile}
+          onReplayIntro={() => {
+            setShowSettings(false);
+            setShowIntro(true);
+          }}
         />
       )}
 
@@ -911,6 +944,14 @@ export default function App() {
       )}
 
       <OfflineBanner />
+
+      {showIntro && (
+        <SplashIntro
+          cards={cards}
+          ready={!loading}
+          onFinish={() => setShowIntro(false)}
+        />
+      )}
     </div>
   );
 }

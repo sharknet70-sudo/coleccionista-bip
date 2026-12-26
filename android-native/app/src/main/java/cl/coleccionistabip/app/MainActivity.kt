@@ -54,6 +54,7 @@ import cl.coleccionistabip.app.ui.LocalBipPalette
 import cl.coleccionistabip.app.ui.MainScreen
 import cl.coleccionistabip.app.ui.PhysicalFormScreen
 import cl.coleccionistabip.app.ui.SettingsScreen
+import cl.coleccionistabip.app.ui.SplashIntroOverlay
 import cl.coleccionistabip.app.ui.StatsScreen
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -103,6 +104,7 @@ private fun ColeccionistaBipApp(
     var photoCount by remember { mutableIntStateOf(0) }
     var loading by remember { mutableStateOf(true) }
     var busy by remember { mutableStateOf(false) }
+    var showIntro by remember { mutableStateOf(true) }
 
     var darkMode by remember { mutableStateOf(prefs.darkMode) }
     var fontPreset by remember { mutableStateOf(prefs.fontPreset) }
@@ -430,7 +432,11 @@ private fun ColeccionistaBipApp(
                     },
                     onExportFull = { startExport(false) },
                     onExportCatalog = { startExport(true) },
-                    onImportBackup = { importLauncher.launch(arrayOf("application/json", "*/*")) }
+                    onImportBackup = { importLauncher.launch(arrayOf("application/json", "*/*")) },
+                    onReplayIntro = {
+                        showSettings = false
+                        showIntro = true
+                    }
                 )
             }
 
@@ -593,6 +599,15 @@ private fun ColeccionistaBipApp(
                         }
                     }
                 }
+            }
+
+            if (showIntro) {
+                SplashIntroOverlay(
+                    cards = cards,
+                    imageStore = imageStore,
+                    ready = !loading,
+                    onFinish = { showIntro = false }
+                )
             }
         }
     }

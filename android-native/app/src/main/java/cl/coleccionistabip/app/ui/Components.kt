@@ -184,29 +184,43 @@ fun CardMedia(
 @Composable
 fun ConditionBar(estado: String?) {
     val palette = LocalBipPalette.current
-    val info = estado?.let { CONDITIONS[it] } ?: return
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+    val info = estado?.let { CONDITIONS[it] }
+    val nivel = info?.nivel ?: 0
+    val emptyColor = if (palette.isDark) Color(0xFF334155) else Color(0xFFCBD5E1)
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(5.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
             for (n in 1..3) {
                 Box(
                     modifier = Modifier
-                        .width(12.dp)
-                        .height(6.dp)
-                        .clip(RoundedCornerShape(2.dp))
+                        .weight(1f)
+                        .height(10.dp)
+                        .clip(RoundedCornerShape(5.dp))
                         .background(
-                            if (n <= info.nivel) info.color
-                            else Color(0x5994A3B8)
+                            if (info != null && n <= nivel) info.color else emptyColor
                         )
                 )
             }
         }
-        Spacer(Modifier.width(6.dp))
-        Text(
-            text = info.nombre,
-            color = palette.textSecondary,
-            fontSize = 11.sp,
-            fontWeight = FontWeight.Medium
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = "Estado: ",
+                color = palette.textPrimary,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                text = info?.nombre ?: "Sin registrar",
+                color = if (info != null) palette.textPrimary else palette.textSecondary,
+                fontSize = 12.sp,
+                fontWeight = if (info != null) FontWeight.Bold else FontWeight.Medium
+            )
+        }
     }
 }
 
@@ -501,6 +515,8 @@ fun FlipViewerOverlay(
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             if (hasBoth) {
+                val palette = LocalBipPalette.current
+                val activeBorder = if (palette.isDark) BorderStroke(1.dp, Color(0xFF1E3A5F)) else null
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -508,8 +524,9 @@ fun FlipViewerOverlay(
                     Button(
                         onClick = { flipped = false },
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = if (!flipped) Color(0xFF0052CC) else Color(0xFF222222)
+                            containerColor = if (!flipped) palette.headerBg else Color(0xFF222222)
                         ),
+                        border = if (!flipped) activeBorder else null,
                         modifier = Modifier.weight(1f)
                     ) {
                         Text("Frente", color = Color.White, fontWeight = FontWeight.SemiBold)
@@ -517,8 +534,9 @@ fun FlipViewerOverlay(
                     Button(
                         onClick = { flipped = true },
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = if (flipped) Color(0xFF0052CC) else Color(0xFF222222)
+                            containerColor = if (flipped) palette.headerBg else Color(0xFF222222)
                         ),
+                        border = if (flipped) activeBorder else null,
                         modifier = Modifier.weight(1f)
                     ) {
                         Text("Reverso", color = Color.White, fontWeight = FontWeight.SemiBold)
