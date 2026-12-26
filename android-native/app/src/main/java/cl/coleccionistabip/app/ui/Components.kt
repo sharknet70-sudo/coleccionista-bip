@@ -1,0 +1,769 @@
+package cl.coleccionistabip.app.ui
+
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Matrix
+import android.graphics.Paint
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.RotateLeft
+import androidx.compose.material.icons.automirrored.filled.RotateRight
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.CreditCard
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import cl.coleccionistabip.app.data.BipCard
+import cl.coleccionistabip.app.data.CONDITIONS
+import cl.coleccionistabip.app.data.ImageStore
+import cl.coleccionistabip.app.data.categoryMeta
+import cl.coleccionistabip.app.data.formatDate
+import cl.coleccionistabip.app.data.franjaDe
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlin.math.min
+import kotlin.math.roundToInt
+
+@Composable
+fun rememberAsyncBitmap(imageStore: ImageStore, fileName: String?, maxDim: Int = 720): Bitmap? {
+    val bmp by produceState<Bitmap?>(initialValue = null, key1 = fileName, key2 = maxDim) {
+        value = if (fileName.isNullOrBlank()) null
+        else withContext(Dispatchers.IO) { imageStore.loadBitmap(fileName, maxDim) }
+    }
+    return bmp
+}
+
+@Composable
+fun CardMedia(
+    imageStore: ImageStore,
+    fileName: String?,
+    bannerText: String? = null,
+    bannerColor: Color? = null,
+    rounded: Boolean = true,
+    dimmed: Boolean = false,
+    maxDim: Int = 720,
+    modifier: Modifier = Modifier
+) {
+    val palette = LocalBipPalette.current
+    val bmp = rememberAsyncBitmap(imageStore, fileName, maxDim)
+    val shape = if (rounded) RoundedCornerShape(8.dp) else RoundedCornerShape(0.dp)
+    val grayFilter = remember(dimmed) {
+        if (dimmed) ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0.55f) })
+        else null
+    }
+
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .aspectRatio(1.586f)
+            .clip(shape)
+            .background(palette.surfaceAlt)
+            .border(1.dp, palette.border, shape),
+        contentAlignment = Alignment.Center
+    ) {
+        if (bmp != null) {
+            Image(
+                bitmap = bmp.asImageBitmap(),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                colorFilter = grayFilter,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .alpha(if (dimmed) 0.72f else 1f)
+            )
+        } else {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+                modifier = Modifier.alpha(if (dimmed) 0.65f else 1f)
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.CreditCard,
+                    contentDescription = null,
+                    tint = palette.textMuted,
+                    modifier = Modifier.size(28.dp)
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = "Sin foto",
+                    color = palette.textMuted,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Medium
+                )
+            }
+        }
+
+        if (!bannerText.isNullOrBlank()) {
+            val bgColor = (bannerColor ?: Color(0xFFB8860B)).copy(alpha = 0.90f)
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .background(bgColor)
+                    .padding(horizontal = 6.dp, vertical = 2.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = bannerText.uppercase(),
+                    color = Color.White,
+                    fontSize = 9.5.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    letterSpacing = 0.4.sp
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun ConditionBar(estado: String?) {
+    val palette = LocalBipPalette.current
+    val info = estado?.let { CONDITIONS[it] } ?: return
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+            for (n in 1..3) {
+                Box(
+                    modifier = Modifier
+                        .width(12.dp)
+                        .height(6.dp)
+                        .clip(RoundedCornerShape(2.dp))
+                        .background(
+                            if (n <= info.nivel) info.color
+                            else Color(0x5994A3B8)
+                        )
+                )
+            }
+        }
+        Spacer(Modifier.width(6.dp))
+        Text(
+            text = info.nombre,
+            color = palette.textSecondary,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Medium
+        )
+    }
+}
+
+@Composable
+fun CardGridItem(
+    card: BipCard,
+    imageStore: ImageStore,
+    isRepeatsTab: Boolean,
+    soloMode: Boolean,
+    onOpen: () -> Unit
+) {
+    val palette = LocalBipPalette.current
+    val banner = franjaDe(card)
+    val cat = categoryMeta(card.tipo)
+    val isLocked = !isRepeatsTab && !card.tengo
+
+    val borderColor = when {
+        isRepeatsTab -> palette.amber.copy(alpha = 0.60f)
+        card.tengo -> palette.success.copy(alpha = 0.60f)
+        else -> palette.border
+    }
+
+    val cardBg = if (card.tengo && !isRepeatsTab && !soloMode) {
+        palette.successSoft
+    } else {
+        palette.surface
+    }
+
+    if (soloMode) {
+        Surface(
+            onClick = onOpen,
+            shape = RoundedCornerShape(8.dp),
+            color = palette.surface,
+            border = BorderStroke(1.dp, borderColor),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Box {
+                CardMedia(
+                    imageStore = imageStore,
+                    fileName = card.imgFile,
+                    bannerText = banner?.texto,
+                    bannerColor = banner?.color,
+                    rounded = false,
+                    dimmed = isLocked,
+                    maxDim = 540
+                )
+                StatusCornerBadge(card = card, isRepeatsTab = isRepeatsTab, modifier = Modifier.align(Alignment.TopEnd).padding(5.dp))
+            }
+        }
+        return
+    }
+
+    Surface(
+        onClick = onOpen,
+        shape = RoundedCornerShape(12.dp),
+        color = cardBg,
+        border = BorderStroke(1.dp, borderColor),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(modifier = Modifier.padding(8.dp)) {
+            Box(modifier = Modifier.fillMaxWidth()) {
+                CardMedia(
+                    imageStore = imageStore,
+                    fileName = card.imgFile,
+                    bannerText = banner?.texto,
+                    bannerColor = banner?.color,
+                    dimmed = isLocked,
+                    maxDim = 600
+                )
+                if (card.nroOrden != null) {
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.TopStart)
+                            .padding(5.dp)
+                            .clip(RoundedCornerShape(4.dp))
+                            .background(Color(0xB3000000))
+                            .padding(horizontal = 5.dp, vertical = 2.dp)
+                    ) {
+                        Text(
+                            text = "#${card.nroOrden}",
+                            color = Color.White,
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+                StatusCornerBadge(
+                    card = card,
+                    isRepeatsTab = isRepeatsTab,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(5.dp)
+                )
+            }
+
+            Spacer(Modifier.height(7.dp))
+            Text(
+                text = card.titulo,
+                color = palette.textPrimary,
+                fontSize = 13.sp,
+                lineHeight = 17.sp,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+
+            Spacer(Modifier.height(3.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = formatDate(card.fecha),
+                    color = palette.textSecondary,
+                    fontSize = 11.sp,
+                    maxLines = 1
+                )
+                Text(
+                    text = " · ",
+                    color = palette.textSecondary,
+                    fontSize = 11.sp
+                )
+                Text(
+                    text = cat.label,
+                    color = cat.color,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Medium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+
+            if (card.tengo && !card.estado.isNullOrBlank() && !isRepeatsTab) {
+                Spacer(Modifier.height(6.dp))
+                ConditionBar(estado = card.estado)
+            }
+        }
+    }
+}
+
+@Composable
+private fun StatusCornerBadge(card: BipCard, isRepeatsTab: Boolean, modifier: Modifier = Modifier) {
+    if (isRepeatsTab) {
+        if (card.repetidas > 0) {
+            Box(
+                modifier = modifier
+                    .clip(CircleShape)
+                    .background(Color(0xFFB45309))
+                    .padding(horizontal = 6.dp, vertical = 2.dp)
+            ) {
+                Text(
+                    text = "×${card.repetidas}",
+                    color = Color.White,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        }
+    } else if (card.tengo) {
+        Box(
+            modifier = modifier
+                .size(24.dp)
+                .clip(CircleShape)
+                .background(Color(0xE622C55E)),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = Icons.Filled.Check,
+                contentDescription = "Obtenida",
+                tint = Color.White,
+                modifier = Modifier.size(14.dp)
+            )
+        }
+    } else {
+        Box(
+            modifier = modifier
+                .size(24.dp)
+                .clip(CircleShape)
+                .background(Color(0xCC475569)),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = Icons.Filled.Lock,
+                contentDescription = "Bloqueada",
+                tint = Color.White,
+                modifier = Modifier.size(13.dp)
+            )
+        }
+    }
+}
+
+@Composable
+fun FlipViewerOverlay(
+    title: String,
+    imageStore: ImageStore,
+    frontFile: String?,
+    backFile: String?,
+    initialBack: Boolean,
+    onClose: () -> Unit
+) {
+    BackHandler { onClose() }
+
+    val hasBoth = !frontFile.isNullOrBlank() && !backFile.isNullOrBlank()
+    var flipped by remember { androidx.compose.runtime.mutableStateOf(initialBack && !backFile.isNullOrBlank()) }
+    var zoom by remember { mutableFloatStateOf(1f) }
+    var offsetX by remember { mutableFloatStateOf(0f) }
+    var offsetY by remember { mutableFloatStateOf(0f) }
+
+    val rotation by animateFloatAsState(
+        targetValue = if (flipped) 180f else 0f,
+        animationSpec = tween(durationMillis = 480, easing = FastOutSlowInEasing),
+        label = "viewerFlip"
+    )
+
+    val frontBmp = rememberAsyncBitmap(imageStore, frontFile, maxDim = 1400)
+    val backBmp = rememberAsyncBitmap(imageStore, backFile, maxDim = 1400)
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color(0xF5050505))
+            .statusBarsPadding()
+            .navigationBarsPadding()
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(56.dp)
+                .padding(horizontal = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = title,
+                color = Color.White,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(horizontal = 8.dp)
+            )
+            IconButton(onClick = onClose) {
+                Icon(Icons.Filled.Close, contentDescription = "Cerrar", tint = Color.White)
+            }
+        }
+
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .padding(16.dp)
+                .pointerInput(Unit) {
+                    detectTransformGestures { _, pan, gestureZoom, _ ->
+                        val nextZoom = (zoom * gestureZoom).coerceIn(1f, 4f)
+                        zoom = nextZoom
+                        if (nextZoom > 1f) {
+                            offsetX += pan.x
+                            offsetY += pan.y
+                        } else {
+                            offsetX = 0f
+                            offsetY = 0f
+                        }
+                    }
+                }
+                .clickable {
+                    if (hasBoth && zoom <= 1.05f) flipped = !flipped
+                },
+            contentAlignment = Alignment.Center
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(856f / 540f)
+                    .graphicsLayer {
+                        scaleX = zoom
+                        scaleY = zoom
+                        translationX = offsetX
+                        translationY = offsetY
+                        rotationY = rotation
+                        cameraDistance = 12f * density
+                    }
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(Color(0xFF141414))
+                    .border(1.dp, Color(0xFF2A2A2A), RoundedCornerShape(14.dp)),
+                contentAlignment = Alignment.Center
+            ) {
+                val showBack = rotation > 90f
+                val activeBmp = if (showBack) backBmp else frontBmp
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .graphicsLayer { rotationY = if (showBack) 180f else 0f },
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (activeBmp != null) {
+                        Image(
+                            bitmap = activeBmp.asImageBitmap(),
+                            contentDescription = null,
+                            contentScale = ContentScale.Fit,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    } else {
+                        Text(
+                            text = if (showBack) "Reverso sin foto" else "Frente sin foto",
+                            color = Color(0xFFA0A0A0),
+                            fontSize = 13.sp
+                        )
+                    }
+                }
+            }
+        }
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            if (hasBoth) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Button(
+                        onClick = { flipped = false },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = if (!flipped) Color(0xFF0052CC) else Color(0xFF222222)
+                        ),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text("Frente", color = Color.White, fontWeight = FontWeight.SemiBold)
+                    }
+                    Button(
+                        onClick = { flipped = true },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = if (flipped) Color(0xFF0052CC) else Color(0xFF222222)
+                        ),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text("Reverso", color = Color.White, fontWeight = FontWeight.SemiBold)
+                    }
+                }
+            }
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                IconButton(onClick = {
+                    zoom = (zoom - 0.5f).coerceAtLeast(1f)
+                    if (zoom <= 1f) {
+                        offsetX = 0f
+                        offsetY = 0f
+                    }
+                }) {
+                    Icon(Icons.Filled.Remove, contentDescription = "Alejar", tint = Color.White)
+                }
+                Text(
+                    text = "${(zoom * 100).roundToInt()}%",
+                    color = Color.White,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold
+                )
+                IconButton(onClick = { zoom = (zoom + 0.5f).coerceAtMost(4f) }) {
+                    Icon(Icons.Filled.Add, contentDescription = "Acercar", tint = Color.White)
+                }
+                if (zoom > 1f) {
+                    TextButton(onClick = {
+                        zoom = 1f
+                        offsetX = 0f
+                        offsetY = 0f
+                    }) {
+                        Text("Restablecer", color = Color(0xFF93C5FD))
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun PhotoCropperOverlay(
+    sourceBitmap: Bitmap,
+    title: String,
+    onCancel: () -> Unit,
+    onConfirm: (Bitmap) -> Unit
+) {
+    BackHandler { onCancel() }
+
+    val palette = LocalBipPalette.current
+    var zoom by remember { mutableFloatStateOf(1f) }
+    var rotate90 by remember { mutableFloatStateOf(0f) }
+    var levelDeg by remember { mutableFloatStateOf(0f) }
+    var panX by remember { mutableFloatStateOf(0f) }
+    var panY by remember { mutableFloatStateOf(0f) }
+    var frameSize by remember { androidx.compose.runtime.mutableStateOf(IntSize(1, 1)) }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color(0xFF0A0A0A))
+            .statusBarsPadding()
+            .navigationBarsPadding()
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(56.dp)
+                .background(palette.headerBg)
+                .padding(horizontal = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            IconButton(onClick = onCancel) {
+                Icon(Icons.Filled.Close, contentDescription = "Cancelar", tint = Color.White)
+            }
+            Text(
+                text = title,
+                color = Color.White,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.weight(1f)
+            )
+            TextButton(onClick = {
+                val cropped = renderCroppedCardBitmap(
+                    source = sourceBitmap,
+                    frameWidth = frameSize.width.coerceAtLeast(1),
+                    frameHeight = frameSize.height.coerceAtLeast(1),
+                    zoom = zoom,
+                    panX = panX,
+                    panY = panY,
+                    rotationDeg = rotate90 + levelDeg
+                )
+                onConfirm(cropped)
+            }) {
+                Text("Usar foto", color = Color.White, fontWeight = FontWeight.Bold)
+            }
+        }
+
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .padding(20.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(856f / 540f)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(Color(0xFF1A1A1A))
+                    .border(2.dp, Color(0xFF3B82F6), RoundedCornerShape(12.dp))
+                    .onSizeChanged { frameSize = it }
+                    .pointerInput(Unit) {
+                        detectTransformGestures { _, pan, gestureZoom, _ ->
+                            zoom = (zoom * gestureZoom).coerceIn(0.6f, 4f)
+                            panX += pan.x
+                            panY += pan.y
+                        }
+                    },
+                contentAlignment = Alignment.Center
+            ) {
+                Image(
+                    bitmap = sourceBitmap.asImageBitmap(),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .graphicsLayer {
+                            scaleX = zoom
+                            scaleY = zoom
+                            translationX = panX
+                            translationY = panY
+                            rotationZ = rotate90 + levelDeg
+                        }
+                )
+            }
+        }
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(Color(0xFF141414))
+                .padding(horizontal = 20.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                text = "Arrastra o pellizca para encuadrar la tarjeta",
+                color = Color(0xFFA0A0A0),
+                fontSize = 12.sp,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth()
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceEvenly
+            ) {
+                TextButton(onClick = { rotate90 = (rotate90 - 90f) % 360f }) {
+                    Icon(Icons.AutoMirrored.Filled.RotateLeft, contentDescription = null, tint = Color.White)
+                    Spacer(Modifier.width(4.dp))
+                    Text("Girar izq.", color = Color.White)
+                }
+                TextButton(onClick = { rotate90 = (rotate90 + 90f) % 360f }) {
+                    Icon(Icons.AutoMirrored.Filled.RotateRight, contentDescription = null, tint = Color.White)
+                    Spacer(Modifier.width(4.dp))
+                    Text("Girar der.", color = Color.White)
+                }
+            }
+            Text(
+                text = "Zoom: ${(zoom * 100).roundToInt()}%",
+                color = Color.White,
+                fontSize = 12.sp
+            )
+            Slider(
+                value = zoom,
+                onValueChange = { zoom = it },
+                valueRange = 0.6f..4f,
+                colors = SliderDefaults.colors(thumbColor = Color(0xFF3B82F6), activeTrackColor = Color(0xFF3B82F6))
+            )
+            Text(
+                text = "Enderezar: ${levelDeg.roundToInt()}°",
+                color = Color.White,
+                fontSize = 12.sp
+            )
+            Slider(
+                value = levelDeg,
+                onValueChange = { levelDeg = it },
+                valueRange = -15f..15f,
+                colors = SliderDefaults.colors(thumbColor = Color(0xFF3B82F6), activeTrackColor = Color(0xFF3B82F6))
+            )
+        }
+    }
+}
+
+private fun renderCroppedCardBitmap(
+    source: Bitmap,
+    frameWidth: Int,
+    frameHeight: Int,
+    zoom: Float,
+    panX: Float,
+    panY: Float,
+    rotationDeg: Float
+): Bitmap {
+    val outW = 1024
+    val outH = (outW * 540f / 856f).roundToInt()
+    val output = Bitmap.createBitmap(outW, outH, Bitmap.Config.ARGB_8888)
+    val canvas = Canvas(output)
+    canvas.drawColor(android.graphics.Color.WHITE)
+
+    val scaleToOut = outW.toFloat() / frameWidth.toFloat()
+    val baseScale = maxOf(
+        frameWidth.toFloat() / source.width.toFloat(),
+        frameHeight.toFloat() / source.height.toFloat()
+    )
+
+    val matrix = Matrix()
+    matrix.postTranslate(-source.width / 2f, -source.height / 2f)
+    val totalScale = baseScale * zoom * scaleToOut
+    matrix.postScale(totalScale, totalScale)
+    matrix.postRotate(rotationDeg)
+    matrix.postTranslate(outW / 2f + panX * scaleToOut, outH / 2f + panY * scaleToOut)
+
+    val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+    canvas.drawBitmap(source, matrix, paint)
+    return output
+}
