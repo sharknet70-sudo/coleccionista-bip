@@ -17,10 +17,15 @@ class ImageStore(private val context: Context) {
     private val imgDir: File = File(context.filesDir, "img").apply { mkdirs() }
 
     private val memoryCache = object : LruCache<String, Bitmap>(
-        (Runtime.getRuntime().maxMemory() / 1024L / 8L).toInt().coerceAtLeast(8 * 1024)
+        (Runtime.getRuntime().maxMemory() / 1024L / 6L).toInt().coerceAtLeast(12 * 1024)
     ) {
         override fun sizeOf(key: String, value: Bitmap): Int =
             (value.byteCount / 1024).coerceAtLeast(1)
+    }
+
+    fun getCachedBitmap(name: String?, maxDim: Int = 480): Bitmap? {
+        if (name.isNullOrBlank()) return null
+        return memoryCache.get("${name}_$maxDim")
     }
 
     fun fileFor(name: String?): File? {
@@ -83,7 +88,12 @@ class ImageStore(private val context: Context) {
             while (bounds.outWidth / sample > maxDim || bounds.outHeight / sample > maxDim) {
                 sample *= 2
             }
-            val opts = BitmapFactory.Options().apply { inSampleSize = sample }
+            val opts = BitmapFactory.Options().apply {
+                inSampleSize = sample
+                if (maxDim <= 640) {
+                    inPreferredConfig = Bitmap.Config.RGB_565
+                }
+            }
             val bmp = BitmapFactory.decodeFile(f.absolutePath, opts) ?: return null
             memoryCache.put(cacheKey, bmp)
             bmp

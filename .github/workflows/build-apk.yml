@@ -44,12 +44,12 @@ jobs:
             cp public/icons/icon-white-192.png "$RES_DIR/mipmap-xxxhdpi/ic_launcher_round.png"
           fi
 
-      - name: Build Native Debug APK
+      - name: Build Native Release APK
         working-directory: android-native
-        run: gradle assembleDebug --no-daemon
+        run: gradle assembleRelease --no-daemon
 
       - name: Prepare APK file
-        run: cp android-native/app/build/outputs/apk/debug/app-debug.apk Coleccionista-bip-nativo.apk
+        run: cp android-native/app/build/outputs/apk/release/app-release.apk Coleccionista-bip-nativo.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
@@ -63,6 +63,6 @@ jobs:
         with:
           tag_name: nativo-v1.${{ github.run_number }}
           name: Coleccionista bip! Nativo v1.${{ github.run_number }}
-          body: "APK 100% nativo en Kotlin + Jetpack Compose + SQLite (sin WebView, sin navegador y sin permiso de internet). Descarga Coleccionista-bip-nativo.apk e instálalo en tu celular."
+          body: "APK 100% nativo en Kotlin + Jetpack Compose + SQLite (versión Release optimizada para scroll fluido, sin WebView, sin navegador y sin permiso de internet). Descarga Coleccionista-bip-nativo.apk e instálalo en tu celular."
           files: Coleccionista-bip-nativo.apk
           make_latest: true

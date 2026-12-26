@@ -655,7 +655,8 @@ fun MainScreen(
                         val rows = visibleCards.chunked(columns)
                         items(
                             items = rows,
-                            key = { row -> row.joinToString("_") { it.id } }
+                            key = { row -> row.joinToString("_") { it.id } },
+                            contentType = { "card_row" }
                         ) { rowItems ->
                             Row(
                                 modifier = Modifier.fillMaxWidth(),

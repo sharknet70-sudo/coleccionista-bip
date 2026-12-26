@@ -84,10 +84,15 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 @Composable
-fun rememberAsyncBitmap(imageStore: ImageStore, fileName: String?, maxDim: Int = 720): Bitmap? {
-    val bmp by produceState<Bitmap?>(initialValue = null, key1 = fileName, key2 = maxDim) {
-        value = if (fileName.isNullOrBlank()) null
-        else withContext(Dispatchers.IO) { imageStore.loadBitmap(fileName, maxDim) }
+fun rememberAsyncBitmap(imageStore: ImageStore, fileName: String?, maxDim: Int = 480): Bitmap? {
+    val cached = remember(fileName, maxDim) { imageStore.getCachedBitmap(fileName, maxDim) }
+    val bmp by produceState<Bitmap?>(initialValue = cached, key1 = fileName, key2 = maxDim) {
+        if (cached != null) {
+            value = cached
+        } else {
+            value = if (fileName.isNullOrBlank()) null
+            else withContext(Dispatchers.IO) { imageStore.loadBitmap(fileName, maxDim) }
+        }
     }
     return bmp
 }
@@ -105,11 +110,7 @@ fun CardMedia(
 ) {
     val palette = LocalBipPalette.current
     val bmp = rememberAsyncBitmap(imageStore, fileName, maxDim)
-    val shape = if (rounded) RoundedCornerShape(8.dp) else RoundedCornerShape(0.dp)
-    val grayFilter = remember(dimmed) {
-        if (dimmed) ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0.55f) })
-        else null
-    }
+    val shape = if (rounded) RoundedCornerShape(10.dp) else RoundedCornerShape(0.dp)
 
     Box(
         modifier = modifier
@@ -125,16 +126,12 @@ fun CardMedia(
                 bitmap = bmp.asImageBitmap(),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
-                colorFilter = grayFilter,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .alpha(if (dimmed) 0.72f else 1f)
+                modifier = Modifier.fillMaxSize()
             )
         } else {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
-                modifier = Modifier.alpha(if (dimmed) 0.65f else 1f)
+                verticalArrangement = Arrangement.Center
             ) {
                 Icon(
                     imageVector = Icons.Filled.CreditCard,
@@ -150,6 +147,14 @@ fun CardMedia(
                     fontWeight = FontWeight.Medium
                 )
             }
+        }
+
+        if (dimmed) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color(0x5A0F172A))
+            )
         }
 
         if (!bannerText.isNullOrBlank()) {
@@ -214,128 +219,104 @@ fun CardGridItem(
     onOpen: () -> Unit
 ) {
     val palette = LocalBipPalette.current
-    val banner = franjaDe(card)
-    val cat = categoryMeta(card.tipo)
+    val banner = remember(card.franjaTexto, card.franjaColor, card.noComercializada, card.retirada, isRepeatsTab) {
+        if (isRepeatsTab) null else franjaDe(card)
+    }
+    val cat = remember(card.tipo) { categoryMeta(card.tipo) }
     val isLocked = !isRepeatsTab && !card.tengo
+    val bmp = rememberAsyncBitmap(imageStore, card.imgFile, maxDim = 480)
+    val shape = RoundedCornerShape(10.dp)
 
     val borderColor = when {
-        isRepeatsTab -> palette.amber.copy(alpha = 0.60f)
-        card.tengo -> palette.success.copy(alpha = 0.60f)
+        isRepeatsTab -> palette.amber.copy(alpha = 0.65f)
+        card.tengo -> palette.success.copy(alpha = 0.65f)
         else -> palette.border
     }
 
-    val cardBg = if (card.tengo && !isRepeatsTab && !soloMode) {
-        palette.successSoft
-    } else {
-        palette.surface
+    val noPhotoBg = when {
+        card.tengo -> cat.color
+        palette.isDark -> Color(0xFF1F2937)
+        else -> Color(0xFF64748B)
     }
 
-    if (soloMode) {
-        Surface(
-            onClick = onOpen,
-            shape = RoundedCornerShape(8.dp),
-            color = palette.surface,
-            border = BorderStroke(1.dp, borderColor),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Box {
-                CardMedia(
-                    imageStore = imageStore,
-                    fileName = card.imgFile,
-                    bannerText = banner?.texto,
-                    bannerColor = banner?.color,
-                    rounded = false,
-                    dimmed = isLocked,
-                    maxDim = 540
-                )
-                StatusCornerBadge(card = card, isRepeatsTab = isRepeatsTab, modifier = Modifier.align(Alignment.TopEnd).padding(5.dp))
-            }
-        }
-        return
-    }
-
-    Surface(
-        onClick = onOpen,
-        shape = RoundedCornerShape(12.dp),
-        color = cardBg,
-        border = BorderStroke(1.dp, borderColor),
-        modifier = Modifier.fillMaxWidth()
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .aspectRatio(1.586f)
+            .clip(shape)
+            .background(if (bmp != null) palette.surfaceAlt else noPhotoBg)
+            .border(if (soloMode) 1.dp else 1.2.dp, borderColor, shape)
+            .clickable(onClick = onOpen),
+        contentAlignment = Alignment.Center
     ) {
-        Column(modifier = Modifier.padding(8.dp)) {
-            Box(modifier = Modifier.fillMaxWidth()) {
-                CardMedia(
-                    imageStore = imageStore,
-                    fileName = card.imgFile,
-                    bannerText = banner?.texto,
-                    bannerColor = banner?.color,
-                    dimmed = isLocked,
-                    maxDim = 600
-                )
-                if (card.nroOrden != null) {
-                    Box(
-                        modifier = Modifier
-                            .align(Alignment.TopStart)
-                            .padding(5.dp)
-                            .clip(RoundedCornerShape(4.dp))
-                            .background(Color(0xB3000000))
-                            .padding(horizontal = 5.dp, vertical = 2.dp)
-                    ) {
-                        Text(
-                            text = "#${card.nroOrden}",
-                            color = Color.White,
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                }
-                StatusCornerBadge(
-                    card = card,
-                    isRepeatsTab = isRepeatsTab,
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(5.dp)
-                )
-            }
-
-            Spacer(Modifier.height(7.dp))
+        if (bmp != null) {
+            Image(
+                bitmap = bmp.asImageBitmap(),
+                contentDescription = card.titulo,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize()
+            )
+        } else {
             Text(
                 text = card.titulo,
-                color = palette.textPrimary,
-                fontSize = 13.sp,
-                lineHeight = 17.sp,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
+                color = Color.White,
+                fontSize = 12.5.sp,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 14.dp)
             )
+        }
 
-            Spacer(Modifier.height(3.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
+        if (isLocked) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color(0x520F172A))
+            )
+        }
+
+        if (banner != null) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .background(banner.color.copy(alpha = 0.88f))
+                    .padding(horizontal = 6.dp, vertical = 2.dp),
+                contentAlignment = Alignment.Center
+            ) {
                 Text(
-                    text = formatDate(card.fecha),
-                    color = palette.textSecondary,
-                    fontSize = 11.sp,
-                    maxLines = 1
-                )
-                Text(
-                    text = " · ",
-                    color = palette.textSecondary,
-                    fontSize = 11.sp
-                )
-                Text(
-                    text = cat.label,
-                    color = cat.color,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Medium,
+                    text = banner.texto.uppercase(),
+                    color = Color.White,
+                    fontSize = 9.sp,
+                    fontWeight = FontWeight.Bold,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    overflow = TextOverflow.Ellipsis,
+                    letterSpacing = 0.35.sp
                 )
-            }
-
-            if (card.tengo && !card.estado.isNullOrBlank() && !isRepeatsTab) {
-                Spacer(Modifier.height(6.dp))
-                ConditionBar(estado = card.estado)
             }
         }
+
+        if (!soloMode) {
+            Text(
+                text = "bip!",
+                color = Color.White.copy(alpha = 0.82f),
+                fontSize = 10.sp,
+                fontWeight = FontWeight.ExtraBold,
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(end = 7.dp, bottom = if (banner != null) 18.dp else 5.dp)
+            )
+        }
+
+        StatusCornerBadge(
+            card = card,
+            isRepeatsTab = isRepeatsTab,
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(5.dp)
+        )
     }
 }
 
