@@ -168,17 +168,6 @@ export function CardGridItem({ card, isRepeatsTab, soloMode, onOpen }: CardGridI
         </div>
       )}
 
-      {!soloMode && (
-        <span
-          aria-hidden="true"
-          className={`pointer-events-none absolute right-2 text-[10px] font-extrabold text-white/80 drop-shadow-sm ${
-            banner ? 'bottom-5' : 'bottom-1.5'
-          }`}
-        >
-          bip!
-        </span>
-      )}
-
       {statusCorner}
     </button>
   );

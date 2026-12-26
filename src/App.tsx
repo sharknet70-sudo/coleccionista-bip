@@ -947,7 +947,6 @@ export default function App() {
 
       {showIntro && (
         <SplashIntro
-          cards={cards}
           ready={!loading}
           onFinish={() => setShowIntro(false)}
         />

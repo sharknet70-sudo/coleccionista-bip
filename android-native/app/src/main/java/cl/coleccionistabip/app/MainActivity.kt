@@ -603,8 +603,6 @@ private fun ColeccionistaBipApp(
 
             if (showIntro) {
                 SplashIntroOverlay(
-                    cards = cards,
-                    imageStore = imageStore,
                     ready = !loading,
                     onFinish = { showIntro = false }
                 )

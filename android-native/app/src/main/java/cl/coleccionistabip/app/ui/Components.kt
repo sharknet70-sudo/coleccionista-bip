@@ -312,18 +312,6 @@ fun CardGridItem(
             }
         }
 
-        if (!soloMode) {
-            Text(
-                text = "bip!",
-                color = Color.White.copy(alpha = 0.82f),
-                fontSize = 10.sp,
-                fontWeight = FontWeight.ExtraBold,
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(end = 7.dp, bottom = if (banner != null) 18.dp else 5.dp)
-            )
-        }
-
         StatusCornerBadge(
             card = card,
             isRepeatsTab = isRepeatsTab,
