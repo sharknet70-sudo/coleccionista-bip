@@ -1,0 +1,8 @@
+{
+  "appId": "cl.coleccionistabip.app",
+  "appName": "Coleccionista bip!",
+  "webDir": "dist",
+  "android": {
+    "backgroundColor": "#0052cc"
+  }
+}
