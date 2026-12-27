@@ -123,7 +123,7 @@ export function PhotoCropper({
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
           onPointerCancel={handlePointerUp}
-          className="relative w-full max-w-lg aspect-[1.586/1] overflow-hidden rounded-xl border-2 border-white/85 bg-black touch-none select-none cursor-grab active:cursor-grabbing"
+          className="relative w-full max-w-lg aspect-[1.586/1] overflow-hidden rounded-xl bg-black touch-none select-none cursor-grab active:cursor-grabbing"
         >
           <img
             ref={imgRef}

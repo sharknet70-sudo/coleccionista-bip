@@ -641,7 +641,6 @@ fun PhotoCropperOverlay(
                     .aspectRatio(856f / 540f)
                     .clip(RoundedCornerShape(12.dp))
                     .background(Color(0xFF1A1A1A))
-                    .border(2.dp, Color(0xFF3B82F6), RoundedCornerShape(12.dp))
                     .onSizeChanged { frameSize = it }
                     .pointerInput(Unit) {
                         detectTransformGestures { _, pan, gestureZoom, _ ->
