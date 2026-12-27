@@ -382,79 +382,6 @@ export default function App() {
     }
   };
 
-  const handleExportIntroHd = async () => {
-    const withImg = cards
-      .filter((c) => Boolean(c.imgBase64))
-      .slice()
-      .sort((a, b) => {
-        const na = a.nroOrden ?? Number.MAX_SAFE_INTEGER;
-        const nb = b.nroOrden ?? Number.MAX_SAFE_INTEGER;
-        if (na !== nb) return na - nb;
-        return a.id.localeCompare(b.id);
-      });
-
-    if (!withImg.length) {
-      setNotice('Primero carga tu respaldo en esta vista previa.');
-      return;
-    }
-
-    setBusy(true);
-    try {
-      const W = 480;
-      const H = 303;
-      const canvas = document.createElement('canvas');
-      canvas.width = W;
-      canvas.height = H;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) throw new Error('Sin canvas');
-      ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = 'high';
-
-      const images: string[] = [];
-      for (const card of withImg) {
-        const src = card.imgBase64;
-        if (!src) continue;
-        const dataUrl = await new Promise<string | null>((resolve) => {
-          const img = new Image();
-          img.crossOrigin = 'anonymous';
-          img.onload = () => {
-            try {
-              const scale = Math.max(W / img.width, H / img.height);
-              const dw = img.width * scale;
-              const dh = img.height * scale;
-              ctx.clearRect(0, 0, W, H);
-              ctx.fillStyle = '#0a1628';
-              ctx.fillRect(0, 0, W, H);
-              ctx.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
-              resolve(canvas.toDataURL('image/jpeg', 0.86));
-            } catch {
-              resolve(null);
-            }
-          };
-          img.onerror = () => resolve(null);
-          img.src = src;
-        });
-        if (dataUrl) images.push(dataUrl);
-      }
-
-      const payload = JSON.stringify({
-        version: 2,
-        width: W,
-        height: H,
-        count: images.length,
-        images,
-      });
-      const blob = new Blob([payload], { type: 'application/json' });
-      downloadBlob(blob, 'intro-bip-hd.json');
-      const mb = (blob.size / (1024 * 1024)).toFixed(2);
-      setNotice(`Listo: intro-bip-hd.json descargado (${images.length} tarjetas HD, ${mb} MB).`);
-    } catch {
-      setNotice('No se pudo generar el archivo HD.');
-    } finally {
-      setBusy(false);
-    }
-  };
-
   const handlePickImportFile = async (file: File) => {
     setBusy(true);
     try {
@@ -938,7 +865,6 @@ export default function App() {
             setShowSettings(false);
             setShowIntro(true);
           }}
-          onExportIntroHd={handleExportIntroHd}
         />
       )}
 

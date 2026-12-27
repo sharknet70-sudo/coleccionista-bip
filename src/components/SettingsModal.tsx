@@ -20,7 +20,6 @@ interface SettingsModalProps {
   onExportCatalog: () => void;
   onPickImportFile: (file: File) => void;
   onReplayIntro: () => void;
-  onExportIntroHd: () => void;
 }
 
 export function SettingsModal({
@@ -40,7 +39,6 @@ export function SettingsModal({
   onExportCatalog,
   onPickImportFile,
   onReplayIntro,
-  onExportIntroHd,
 }: SettingsModalProps) {
   const importRef = useRef<HTMLInputElement | null>(null);
   const [confirmClear, setConfirmClear] = useState(false);
@@ -141,14 +139,6 @@ export function SettingsModal({
             >
               <Play className="h-4 w-4" />
               Ver intro de bienvenida
-            </button>
-            <button
-              type="button"
-              onClick={onExportIntroHd}
-              className="flex min-h-[42px] w-full items-center justify-center gap-2 rounded-xl border border-dashed border-[#0052cc]/45 dark:border-[#3b82f6]/50 bg-[#0052cc]/5 dark:bg-[#3b82f6]/10 text-xs font-semibold text-[#0052cc] dark:text-[#60a5fa] hover:bg-[#0052cc]/10"
-            >
-              <Download className="h-3.5 w-3.5" />
-              Exportar tarjetas HD para video intro (.json)
             </button>
           </section>
 
