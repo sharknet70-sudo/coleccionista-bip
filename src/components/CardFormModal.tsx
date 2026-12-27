@@ -17,6 +17,7 @@ import {
 } from '../lib/helpers';
 import { CardMedia } from './CardThumbnail';
 import { PhotoCropper } from './PhotoCropper';
+import { BgTrimModal } from './BgTrimModal';
 
 interface CardFormModalProps {
   existing: BipCard | null;
@@ -43,6 +44,7 @@ export function CardFormModal({ existing, catalog, onClose, onSave }: CardFormMo
   const [showFranja, setShowFranja] = useState(false);
 
   const [imgBase64, setImgBase64] = useState<string | null>(existing?.imgBase64 || null);
+  const [trimSrc, setTrimSrc] = useState<string | null>(null);
   const [cropSrc, setCropSrc] = useState<string | null>(null);
 
   const [formError, setFormError] = useState<string | null>(null);
@@ -56,7 +58,9 @@ export function CardFormModal({ existing, catalog, onClose, onSave }: CardFormMo
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
-      if (typeof reader.result === 'string') setCropSrc(reader.result);
+      if (typeof reader.result === 'string') {
+        setTrimSrc(reader.result);
+      }
     };
     reader.readAsDataURL(file);
   };
@@ -352,9 +356,26 @@ export function CardFormModal({ existing, catalog, onClose, onSave }: CardFormMo
         </div>
       </form>
 
+      {trimSrc && (
+        <BgTrimModal
+          src={trimSrc}
+          onCancel={() => setTrimSrc(null)}
+          onUseOriginal={() => {
+            const orig = trimSrc;
+            setTrimSrc(null);
+            setCropSrc(orig);
+          }}
+          onUseTrimmed={(trimmedDataUrl) => {
+            setTrimSrc(null);
+            setCropSrc(trimmedDataUrl);
+          }}
+        />
+      )}
+
       {cropSrc && (
         <PhotoCropper
           src={cropSrc}
+          fitMode="stretch"
           onCancel={() => setCropSrc(null)}
           onConfirm={(dataUrl) => {
             setImgBase64(dataUrl);

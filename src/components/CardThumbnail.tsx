@@ -102,14 +102,14 @@ export function CardGridItem({ card, isRepeatsTab, soloMode, onOpen }: CardGridI
   const isLocked = !isRepeatsTab && !card.tengo;
 
   const borderClass = isRepeatsTab
-    ? 'border-[#b45309]/65 dark:border-[#fbbf24]/60'
+    ? 'border-[#f59e0b]/75 dark:border-[#fbbf24]/70'
     : card.tengo
     ? 'border-[#22c55e]/65 dark:border-[#22c55e]/60'
     : 'border-[#e2e8f0] dark:border-[#2a2a2a]';
 
   const statusCorner = isRepeatsTab ? (
     card.repetidas > 0 ? (
-      <span className="absolute right-1.5 top-1.5 rounded-full bg-[#b45309] px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-white shadow-sm">
+      <span className="absolute right-1.5 top-1.5 rounded-full bg-[#f59e0b]/90 px-2 py-0.5 text-[11px] font-bold tabular-nums text-white shadow-sm">
         ×{card.repetidas}
       </span>
     ) : null

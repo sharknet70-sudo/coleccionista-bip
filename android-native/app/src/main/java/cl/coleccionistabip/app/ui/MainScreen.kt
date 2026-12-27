@@ -85,6 +85,7 @@ fun MainScreen(
     showBackupBanner: Boolean,
     onSortChange: (SortOrder) -> Unit,
     onOpenCard: (BipCard) -> Unit,
+    onOpenRepeatCard: (BipCard) -> Unit,
     onAddCard: () -> Unit,
     onOpenStats: () -> Unit,
     onOpenSettings: () -> Unit,
@@ -737,7 +738,9 @@ fun MainScreen(
                                                                 imageStore = imageStore,
                                                                 isRepeatsTab = tab == AlbumTab.REPETIDAS,
                                                                 soloMode = false,
-                                                                onOpen = { onOpenCard(card) }
+                                                                onOpen = {
+                                                                    if (tab == AlbumTab.REPETIDAS) onOpenRepeatCard(card) else onOpenCard(card)
+                                                                }
                                                             )
                                                         }
                                                     }
@@ -770,7 +773,9 @@ fun MainScreen(
                                             imageStore = imageStore,
                                             isRepeatsTab = tab == AlbumTab.REPETIDAS,
                                             soloMode = soloMode,
-                                            onOpen = { onOpenCard(card) }
+                                            onOpen = {
+                                                if (tab == AlbumTab.REPETIDAS) onOpenRepeatCard(card) else onOpenCard(card)
+                                            }
                                         )
                                     }
                                 }

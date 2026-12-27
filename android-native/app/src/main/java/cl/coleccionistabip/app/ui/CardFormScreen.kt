@@ -126,6 +126,7 @@ fun CardFormScreen(
 
     var showCategoryMenu by remember { mutableStateOf(false) }
     var showMonthMenu by remember { mutableStateOf(false) }
+    var pendingTrimBitmap by remember { mutableStateOf<Bitmap?>(null) }
     var pendingCropBitmap by remember { mutableStateOf<Bitmap?>(null) }
     var cameraTempFile by remember { mutableStateOf<File?>(null) }
     var validationError by remember { mutableStateOf<String?>(null) }
@@ -137,7 +138,7 @@ fun CardFormScreen(
         if (uri != null) {
             scope.launch {
                 val bmp = withContext(Dispatchers.IO) { imageStore.decodeUriWithExif(uri, 1600) }
-                if (bmp != null) pendingCropBitmap = bmp
+                if (bmp != null) pendingTrimBitmap = bmp
             }
         }
     }
@@ -150,15 +151,33 @@ fun CardFormScreen(
             scope.launch {
                 val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
                 val bmp = withContext(Dispatchers.IO) { imageStore.decodeUriWithExif(uri, 1600) }
-                if (bmp != null) pendingCropBitmap = bmp
+                if (bmp != null) pendingTrimBitmap = bmp
             }
         }
+    }
+
+    if (pendingTrimBitmap != null) {
+        val originalBmp = pendingTrimBitmap!!
+        BgTrimScreen(
+            sourceBitmap = originalBmp,
+            onCancel = { pendingTrimBitmap = null },
+            onUseOriginal = {
+                pendingTrimBitmap = null
+                pendingCropBitmap = originalBmp
+            },
+            onUseTrimmed = { trimmedBmp ->
+                pendingTrimBitmap = null
+                pendingCropBitmap = trimmedBmp
+            }
+        )
+        return
     }
 
     if (pendingCropBitmap != null) {
         PhotoCropperOverlay(
             sourceBitmap = pendingCropBitmap!!,
             title = "Ajustar imagen del catálogo",
+            stretchToCard = true,
             onCancel = { pendingCropBitmap = null },
             onConfirm = { cropped ->
                 pendingCropBitmap = null

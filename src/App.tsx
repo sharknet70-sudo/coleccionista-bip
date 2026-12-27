@@ -44,6 +44,7 @@ import {
 import { buildBackupBlob, downloadBlob, validateBackup } from './lib/backup';
 import { CardGridItem } from './components/CardThumbnail';
 import { DetailModal } from './components/DetailModal';
+import { RepeatModal } from './components/RepeatModal';
 import { CardFormModal } from './components/CardFormModal';
 import { PhysicalFormModal } from './components/PhysicalFormModal';
 import { StatsModal } from './components/StatsModal';
@@ -86,6 +87,7 @@ export default function App() {
 
   // Modals
   const [detailId, setDetailId] = useState<string | null>(null);
+  const [repeatId, setRepeatId] = useState<string | null>(null);
   const [editCard, setEditCard] = useState<{ open: boolean; card: BipCard | null }>({
     open: false,
     card: null,
@@ -244,6 +246,7 @@ export default function App() {
   const pct = totalCount > 0 ? Math.round((ownedCount / totalCount) * 100) : 0;
 
   const detailCard = detailId ? cards.find((c) => c.id === detailId) || null : null;
+  const repeatCard = repeatId ? cards.find((c) => c.id === repeatId) || null : null;
 
   const handleSaveCard = async (card: BipCard, shifts: { card: BipCard; delta: number }[]) => {
     setBusy(true);
@@ -295,6 +298,17 @@ export default function App() {
     const next = { ...card, repetidas: (card.repetidas || 0) + 1 };
     await putCard(next);
     setCards((prev) => prev.map((c) => (c.id === card.id ? next : c)));
+    recordChange();
+  };
+
+  const handleUpdateRepeats = async (card: BipCard, qty: number) => {
+    const safeQty = Math.max(0, Math.floor(qty));
+    const next = { ...card, repetidas: safeQty };
+    setCards((prev) => prev.map((c) => (c.id === card.id ? next : c)));
+    if (safeQty <= 0) {
+      setRepeatId(null);
+    }
+    await putCard(next);
     recordChange();
   };
 
@@ -772,7 +786,9 @@ export default function App() {
                             card={card}
                             isRepeatsTab={tab === 'repetidas'}
                             soloMode={false}
-                            onOpen={(c) => setDetailId(c.id)}
+                            onOpen={(c) =>
+                              tab === 'repetidas' ? setRepeatId(c.id) : setDetailId(c.id)
+                            }
                           />
                         ))}
                       </div>
@@ -789,7 +805,9 @@ export default function App() {
                   card={card}
                   isRepeatsTab={tab === 'repetidas'}
                   soloMode={soloMode}
-                  onOpen={(c) => setDetailId(c.id)}
+                  onOpen={(c) =>
+                    tab === 'repetidas' ? setRepeatId(c.id) : setDetailId(c.id)
+                  }
                 />
               ))}
             </div>
@@ -820,6 +838,15 @@ export default function App() {
           onRemoveObtained={() => handleRemoveObtained(detailCard)}
           onAddDuplicate={() => handleAddDuplicate(detailCard)}
           onDelete={() => handleDeleteCard(detailCard)}
+          onOpenViewer={(opts) => setViewer(opts)}
+        />
+      )}
+
+      {repeatCard && (
+        <RepeatModal
+          card={repeatCard}
+          onClose={() => setRepeatId(null)}
+          onUpdateRepeats={(qty) => handleUpdateRepeats(repeatCard, qty)}
           onOpenViewer={(opts) => setViewer(opts)}
         />
       )}

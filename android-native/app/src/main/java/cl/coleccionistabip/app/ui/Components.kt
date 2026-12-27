@@ -242,7 +242,7 @@ fun CardGridItem(
     val shape = RoundedCornerShape(10.dp)
 
     val borderColor = when {
-        isRepeatsTab -> palette.amber.copy(alpha = 0.65f)
+        isRepeatsTab -> if (palette.isDark) Color(0xB3FBBF24) else Color(0xBFF59E0B)
         card.tengo -> palette.success.copy(alpha = 0.65f)
         else -> palette.border
     }
@@ -329,13 +329,13 @@ private fun StatusCornerBadge(card: BipCard, isRepeatsTab: Boolean, modifier: Mo
             Box(
                 modifier = modifier
                     .clip(CircleShape)
-                    .background(Color(0xFFB45309))
-                    .padding(horizontal = 6.dp, vertical = 2.dp)
+                    .background(Color(0xE6F59E0B))
+                    .padding(horizontal = 7.dp, vertical = 2.dp)
             ) {
                 Text(
                     text = "×${card.repetidas}",
                     color = Color.White,
-                    fontSize = 10.sp,
+                    fontSize = 11.sp,
                     fontWeight = FontWeight.Bold
                 )
             }
@@ -572,6 +572,7 @@ fun FlipViewerOverlay(
 fun PhotoCropperOverlay(
     sourceBitmap: Bitmap,
     title: String,
+    stretchToCard: Boolean = false,
     onCancel: () -> Unit,
     onConfirm: (Bitmap) -> Unit
 ) {
@@ -618,7 +619,8 @@ fun PhotoCropperOverlay(
                     zoom = zoom,
                     panX = panX,
                     panY = panY,
-                    rotationDeg = rotate90 + levelDeg
+                    rotationDeg = rotate90 + levelDeg,
+                    stretchToCard = stretchToCard
                 )
                 onConfirm(cropped)
             }) {
@@ -653,7 +655,7 @@ fun PhotoCropperOverlay(
                 Image(
                     bitmap = sourceBitmap.asImageBitmap(),
                     contentDescription = null,
-                    contentScale = ContentScale.Crop,
+                    contentScale = if (stretchToCard) ContentScale.FillBounds else ContentScale.Crop,
                     modifier = Modifier
                         .fillMaxSize()
                         .graphicsLayer {
@@ -729,7 +731,8 @@ private fun renderCroppedCardBitmap(
     zoom: Float,
     panX: Float,
     panY: Float,
-    rotationDeg: Float
+    rotationDeg: Float,
+    stretchToCard: Boolean = false
 ): Bitmap {
     val outW = 1024
     val outH = (outW * 540f / 856f).roundToInt()
@@ -737,18 +740,30 @@ private fun renderCroppedCardBitmap(
     val canvas = Canvas(output)
     canvas.drawColor(android.graphics.Color.WHITE)
 
-    val scaleToOut = outW.toFloat() / frameWidth.toFloat()
-    val baseScale = maxOf(
-        frameWidth.toFloat() / source.width.toFloat(),
-        frameHeight.toFloat() / source.height.toFloat()
-    )
+    val scaleToOutX = outW.toFloat() / frameWidth.toFloat()
+    val scaleToOutY = outH.toFloat() / frameHeight.toFloat()
+    val baseScaleX = if (stretchToCard) {
+        outW.toFloat() / source.width.toFloat()
+    } else {
+        maxOf(
+            frameWidth.toFloat() / source.width.toFloat(),
+            frameHeight.toFloat() / source.height.toFloat()
+        ) * scaleToOutX
+    }
+    val baseScaleY = if (stretchToCard) {
+        outH.toFloat() / source.height.toFloat()
+    } else {
+        maxOf(
+            frameWidth.toFloat() / source.width.toFloat(),
+            frameHeight.toFloat() / source.height.toFloat()
+        ) * scaleToOutX
+    }
 
     val matrix = Matrix()
     matrix.postTranslate(-source.width / 2f, -source.height / 2f)
-    val totalScale = baseScale * zoom * scaleToOut
-    matrix.postScale(totalScale, totalScale)
+    matrix.postScale(baseScaleX * zoom, baseScaleY * zoom)
     matrix.postRotate(rotationDeg)
-    matrix.postTranslate(outW / 2f + panX * scaleToOut, outH / 2f + panY * scaleToOut)
+    matrix.postTranslate(outW / 2f + panX * scaleToOutX, outH / 2f + panY * scaleToOutY)
 
     val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     canvas.drawBitmap(source, matrix, paint)

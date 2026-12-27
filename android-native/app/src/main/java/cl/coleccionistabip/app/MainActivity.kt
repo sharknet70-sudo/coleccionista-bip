@@ -53,6 +53,7 @@ import cl.coleccionistabip.app.ui.FlipViewerOverlay
 import cl.coleccionistabip.app.ui.LocalBipPalette
 import cl.coleccionistabip.app.ui.MainScreen
 import cl.coleccionistabip.app.ui.PhysicalFormScreen
+import cl.coleccionistabip.app.ui.RepeatScreen
 import cl.coleccionistabip.app.ui.SettingsScreen
 import cl.coleccionistabip.app.ui.SplashIntroOverlay
 import cl.coleccionistabip.app.ui.StatsScreen
@@ -115,6 +116,7 @@ private fun ColeccionistaBipApp(
     var snoozeUntil by remember { mutableLongStateOf(prefs.snoozeUntil) }
 
     var detailId by remember { mutableStateOf<String?>(null) }
+    var repeatId by remember { mutableStateOf<String?>(null) }
     var editCardOpen by remember { mutableStateOf(false) }
     var editCardTarget by remember { mutableStateOf<BipCard?>(null) }
     var physicalEdit by remember { mutableStateOf<Pair<BipCard, PhysicalPhotos?>?>(null) }
@@ -213,6 +215,7 @@ private fun ColeccionistaBipApp(
     }
 
     val detailCard = detailId?.let { id -> cards.find { it.id == id } }
+    val repeatCard = repeatId?.let { id -> cards.find { it.id == id } }
 
     BipTheme(darkMode = darkMode, fontPreset = fontPreset) {
         val palette = LocalBipPalette.current
@@ -230,6 +233,7 @@ private fun ColeccionistaBipApp(
                     prefs.sortOrder = it
                 },
                 onOpenCard = { detailId = it.id },
+                onOpenRepeatCard = { repeatId = it.id },
                 onAddCard = {
                     editCardTarget = null
                     editCardOpen = true
@@ -298,6 +302,29 @@ private fun ColeccionistaBipApp(
                     },
                     onOpenViewer = { title, front, back, initBack ->
                         viewer = ViewerState(title, front, back, initBack)
+                    }
+                )
+            }
+
+            if (repeatCard != null) {
+                RepeatScreen(
+                    card = repeatCard,
+                    imageStore = imageStore,
+                    onClose = { repeatId = null },
+                    onUpdateRepeats = { newQty ->
+                        val safeQty = newQty.coerceAtLeast(0)
+                        val next = repeatCard.copy(repetidas = safeQty)
+                        cards = cards.map { if (it.id == next.id) next else it }
+                        if (safeQty <= 0) {
+                            repeatId = null
+                        }
+                        scope.launch {
+                            withContext(Dispatchers.IO) { db.putCard(next) }
+                            recordChange()
+                        }
+                    },
+                    onOpenViewer = { title, front ->
+                        viewer = ViewerState(title, front, null, false)
                     }
                 )
             }

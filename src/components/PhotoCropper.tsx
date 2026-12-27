@@ -3,13 +3,19 @@ import { RotateCcw, RotateCw, X } from 'lucide-react';
 
 interface PhotoCropperProps {
   src: string;
+  fitMode?: 'cover' | 'stretch';
   onCancel: () => void;
   onConfirm: (dataUrl: string) => void;
 }
 
 const CARD_RATIO = 1.586;
 
-export function PhotoCropper({ src, onCancel, onConfirm }: PhotoCropperProps) {
+export function PhotoCropper({
+  src,
+  fitMode = 'cover',
+  onCancel,
+  onConfirm,
+}: PhotoCropperProps) {
   const frameRef = useRef<HTMLDivElement | null>(null);
   const imgRef = useRef<HTMLImageElement | null>(null);
   const dragRef = useRef<{ x: number; y: number; startOx: number; startOy: number } | null>(null);
@@ -63,10 +69,11 @@ export function PhotoCropper({ src, onCancel, onConfirm }: PhotoCropperProps) {
     const scaleX = outW / fw;
     const scaleY = outH / fh;
 
-    // Cover-fit image base size inside the frame
+    // In 'stretch' mode (catalog cards, matching original album-bip), fill the full
+    // card silhouette without chopping off edges; in 'cover' mode preserve aspect ratio.
     const baseScale = Math.max(outW / natural.w, outH / natural.h);
-    const drawW = natural.w * baseScale;
-    const drawH = natural.h * baseScale;
+    const drawW = fitMode === 'stretch' ? outW : natural.w * baseScale;
+    const drawH = fitMode === 'stretch' ? outH : natural.h * baseScale;
 
     ctx.fillStyle = '#000000';
     ctx.fillRect(0, 0, outW, outH);
@@ -123,7 +130,9 @@ export function PhotoCropper({ src, onCancel, onConfirm }: PhotoCropperProps) {
             src={src}
             alt="Vista previa de recorte"
             draggable={false}
-            className="h-full w-full object-cover pointer-events-none"
+            className={`h-full w-full pointer-events-none ${
+              fitMode === 'stretch' ? 'object-fill' : 'object-cover'
+            }`}
             style={{
               transform: `translate(${offset.x}px, ${offset.y}px) scale(${zoom}) rotate(${rot90 + level}deg)`,
             }}
