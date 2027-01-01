@@ -493,17 +493,20 @@ export default function App() {
       {/* Compact Header + integrated Progress + flush 1-row Tabs + slim Toolbar */}
       <div className="sticky top-0 z-30 shadow-xs">
         <header className="bg-[#0052cc] dark:bg-[#0a1628] text-white pt-safe">
-          <div className="mx-auto flex h-[44px] max-w-3xl items-center justify-between gap-1 px-2">
-            <button
-              type="button"
-              onClick={() => setShowStats(true)}
-              aria-label="Estadísticas"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg hover:bg-white/15"
-            >
-              <BarChart3 className="h-[18px] w-[18px]" />
-            </button>
+          <div className="mx-auto flex h-[44px] max-w-3xl items-center justify-center gap-1.5 sm:gap-3 px-3">
+            <div className="flex items-center gap-0.5 shrink-0">
+              <span aria-hidden="true" className="hidden sm:inline-block w-9 shrink-0" />
+              <button
+                type="button"
+                onClick={() => setShowStats(true)}
+                aria-label="Estadísticas"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg hover:bg-white/15"
+              >
+                <BarChart3 className="h-[18px] w-[18px]" />
+              </button>
+            </div>
 
-            <h1 className="flex-1 truncate text-center text-[15px] sm:text-base font-bold tracking-tight whitespace-nowrap px-1">
+            <h1 className="truncate text-center text-[15px] sm:text-base font-bold tracking-tight whitespace-nowrap px-1.5">
               Coleccionista bip!
             </h1>
 

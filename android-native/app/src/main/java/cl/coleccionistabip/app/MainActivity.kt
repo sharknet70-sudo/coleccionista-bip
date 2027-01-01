@@ -492,13 +492,11 @@ private fun ColeccionistaBipApp(
                             color = palette.textSecondary
                         )
                     },
-                    dismissButton = {
-                        TextButton(onClick = { pendingImport = null }) {
-                            Text("Cancelar", color = palette.textSecondary)
-                        }
-                    },
                     confirmButton = {
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
                             Button(
                                 onClick = {
                                     pendingImport = null
@@ -582,6 +580,12 @@ private fun ColeccionistaBipApp(
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Text("Reemplazar toda mi colección", color = palette.danger, fontSize = 12.sp)
+                            }
+                            TextButton(
+                                onClick = { pendingImport = null },
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text("Cancelar", color = palette.textSecondary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                             }
                         }
                     }

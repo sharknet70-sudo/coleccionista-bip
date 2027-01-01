@@ -52,8 +52,8 @@ export function StatsModal({ catalog, onClose }: StatsModalProps) {
                 return (
                   <div key={cat.key} className="flex items-center gap-3">
                     <span
-                      className="w-28 shrink-0 truncate text-xs font-semibold"
-                      style={{ color: cat.color }}
+                      className="w-28 shrink-0 truncate rounded-full px-2.5 py-0.5 text-center text-[11px] font-bold text-white"
+                      style={{ backgroundColor: cat.color }}
                     >
                       {cat.label}
                     </span>

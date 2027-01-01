@@ -227,14 +227,21 @@ fun DetailScreen(
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.Bold
                                 )
-                                Text(
-                                    text = cat.label,
-                                    color = cat.color,
-                                    fontSize = 13.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
+                                Box(
+                                    modifier = Modifier
+                                        .clip(CircleShape)
+                                        .background(cat.color)
+                                        .padding(horizontal = 9.dp, vertical = 2.dp)
+                                ) {
+                                    Text(
+                                        text = cat.label,
+                                        color = Color.White,
+                                        fontSize = 11.5.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
                             }
                             if (card.nroOrden != null) {
                                 Text(

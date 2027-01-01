@@ -143,33 +143,73 @@ export function PhotoCropper({
       <div className="mx-auto w-full max-w-lg space-y-3 border-t border-white/10 px-5 py-4">
         <p className="text-center text-xs text-white/60">Arrastra la foto para encuadrar</p>
 
-        <label className="flex items-center gap-3 text-xs">
-          <span className="w-14 text-white/80">Zoom</span>
-          <input
-            type="range"
-            min={1}
-            max={3.5}
-            step={0.01}
-            value={zoom}
-            onChange={(e) => setZoom(parseFloat(e.target.value))}
-            className="flex-1 accent-[#3b82f6]"
-          />
-          <span className="w-10 text-right tabular-nums text-white/70">{Math.round(zoom * 100)}%</span>
-        </label>
+        <div className="space-y-1">
+          <div className="text-center text-xs font-semibold text-white/85">
+            Zoom: <span className="tabular-nums text-white">{Math.round(zoom * 100)}%</span>
+          </div>
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              aria-label="Reducir zoom"
+              onClick={() => setZoom((z) => Math.max(1, Number((z - 0.01).toFixed(2))))}
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/25 bg-white/10 text-base font-bold leading-none text-white hover:bg-white/20 active:scale-95"
+            >
+              −
+            </button>
+            <input
+              type="range"
+              min={1}
+              max={3.5}
+              step={0.01}
+              value={zoom}
+              aria-label="Zoom"
+              onChange={(e) => setZoom(parseFloat(e.target.value))}
+              className="flex-1 accent-[#3b82f6]"
+            />
+            <button
+              type="button"
+              aria-label="Aumentar zoom"
+              onClick={() => setZoom((z) => Math.min(3.5, Number((z + 0.01).toFixed(2))))}
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/25 bg-white/10 text-base font-bold leading-none text-white hover:bg-white/20 active:scale-95"
+            >
+              +
+            </button>
+          </div>
+        </div>
 
-        <label className="flex items-center gap-3 text-xs">
-          <span className="w-14 text-white/80">Nivelar</span>
-          <input
-            type="range"
-            min={-15}
-            max={15}
-            step={0.5}
-            value={level}
-            onChange={(e) => setLevel(parseFloat(e.target.value))}
-            className="flex-1 accent-[#3b82f6]"
-          />
-          <span className="w-10 text-right tabular-nums text-white/70">{level}°</span>
-        </label>
+        <div className="space-y-1">
+          <div className="text-center text-xs font-semibold text-white/85">
+            Nivelar: <span className="tabular-nums text-white">{level.toFixed(1)}°</span>
+          </div>
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              aria-label="Disminuir ángulo"
+              onClick={() => setLevel((v) => Math.max(-15, Number((v - 0.1).toFixed(1))))}
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/25 bg-white/10 text-base font-bold leading-none text-white hover:bg-white/20 active:scale-95"
+            >
+              −
+            </button>
+            <input
+              type="range"
+              min={-15}
+              max={15}
+              step={0.1}
+              value={level}
+              aria-label="Nivelar"
+              onChange={(e) => setLevel(parseFloat(e.target.value))}
+              className="flex-1 accent-[#3b82f6]"
+            />
+            <button
+              type="button"
+              aria-label="Aumentar ángulo"
+              onClick={() => setLevel((v) => Math.min(15, Number((v + 0.1).toFixed(1))))}
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/25 bg-white/10 text-base font-bold leading-none text-white hover:bg-white/20 active:scale-95"
+            >
+              +
+            </button>
+          </div>
+        </div>
 
         <div className="grid grid-cols-3 gap-2 pt-1">
           <button

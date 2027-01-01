@@ -128,7 +128,10 @@ export function DetailModal({
             <div className="flex items-center justify-between gap-2 text-xs">
               <p className="text-sm text-[#1e293b] dark:text-[#f0f0f0]">
                 <span className="font-bold text-[#64748b] dark:text-[#a0a0a0]">Categoría: </span>
-                <span className="font-semibold" style={{ color: cat.color }}>
+                <span
+                  className="inline-block rounded-full px-2.5 py-0.5 text-xs font-bold text-white"
+                  style={{ backgroundColor: cat.color }}
+                >
                   {cat.label}
                 </span>
               </p>

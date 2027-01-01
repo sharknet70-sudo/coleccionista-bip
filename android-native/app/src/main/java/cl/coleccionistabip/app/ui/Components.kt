@@ -697,28 +697,94 @@ fun PhotoCropperOverlay(
                     Text("Girar der.", color = Color.White)
                 }
             }
-            Text(
-                text = "Zoom: ${(zoom * 100).roundToInt()}%",
-                color = Color.White,
-                fontSize = 12.sp
-            )
-            Slider(
-                value = zoom,
-                onValueChange = { zoom = it },
-                valueRange = 0.6f..4f,
-                colors = SliderDefaults.colors(thumbColor = Color(0xFF3B82F6), activeTrackColor = Color(0xFF3B82F6))
-            )
-            Text(
-                text = "Enderezar: ${levelDeg.roundToInt()}°",
-                color = Color.White,
-                fontSize = 12.sp
-            )
-            Slider(
-                value = levelDeg,
-                onValueChange = { levelDeg = it },
-                valueRange = -15f..15f,
-                colors = SliderDefaults.colors(thumbColor = Color(0xFF3B82F6), activeTrackColor = Color(0xFF3B82F6))
-            )
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    text = "Zoom: ${(zoom * 100).roundToInt()}%",
+                    color = Color.White,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    textAlign = TextAlign.Center
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Surface(
+                        onClick = { zoom = (zoom - 0.01f).coerceIn(0.6f, 4f) },
+                        shape = CircleShape,
+                        color = Color(0x1FFFFFFF),
+                        border = BorderStroke(1.dp, Color(0x40FFFFFF)),
+                        modifier = Modifier.size(32.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(Icons.Filled.Remove, contentDescription = "Reducir zoom", tint = Color.White, modifier = Modifier.size(16.dp))
+                        }
+                    }
+                    Slider(
+                        value = zoom,
+                        onValueChange = { zoom = it },
+                        valueRange = 0.6f..4f,
+                        colors = SliderDefaults.colors(thumbColor = Color(0xFF3B82F6), activeTrackColor = Color(0xFF3B82F6)),
+                        modifier = Modifier.weight(1f)
+                    )
+                    Surface(
+                        onClick = { zoom = (zoom + 0.01f).coerceIn(0.6f, 4f) },
+                        shape = CircleShape,
+                        color = Color(0x1FFFFFFF),
+                        border = BorderStroke(1.dp, Color(0x40FFFFFF)),
+                        modifier = Modifier.size(32.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(Icons.Filled.Add, contentDescription = "Aumentar zoom", tint = Color.White, modifier = Modifier.size(16.dp))
+                        }
+                    }
+                }
+            }
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    text = "Nivelar: ${String.format(java.util.Locale.US, "%.1f", levelDeg)}°",
+                    color = Color.White,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    textAlign = TextAlign.Center
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Surface(
+                        onClick = { levelDeg = (levelDeg - 0.1f).coerceIn(-15f, 15f) },
+                        shape = CircleShape,
+                        color = Color(0x1FFFFFFF),
+                        border = BorderStroke(1.dp, Color(0x40FFFFFF)),
+                        modifier = Modifier.size(32.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(Icons.Filled.Remove, contentDescription = "Disminuir ángulo", tint = Color.White, modifier = Modifier.size(16.dp))
+                        }
+                    }
+                    Slider(
+                        value = levelDeg,
+                        onValueChange = { levelDeg = it },
+                        valueRange = -15f..15f,
+                        colors = SliderDefaults.colors(thumbColor = Color(0xFF3B82F6), activeTrackColor = Color(0xFF3B82F6)),
+                        modifier = Modifier.weight(1f)
+                    )
+                    Surface(
+                        onClick = { levelDeg = (levelDeg + 0.1f).coerceIn(-15f, 15f) },
+                        shape = CircleShape,
+                        color = Color(0x1FFFFFFF),
+                        border = BorderStroke(1.dp, Color(0x40FFFFFF)),
+                        modifier = Modifier.size(32.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(Icons.Filled.Add, contentDescription = "Aumentar ángulo", tint = Color.White, modifier = Modifier.size(16.dp))
+                        }
+                    }
+                }
+            }
         }
     }
 }

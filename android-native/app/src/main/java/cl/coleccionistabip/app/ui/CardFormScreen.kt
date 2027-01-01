@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -125,7 +126,14 @@ fun CardFormScreen(
     var imgFile by remember { mutableStateOf(existing?.imgFile) }
 
     var showCategoryMenu by remember { mutableStateOf(false) }
+    var showYearMenu by remember { mutableStateOf(false) }
     var showMonthMenu by remember { mutableStateOf(false) }
+    var showDayMenu by remember { mutableStateOf(false) }
+    val yearOptions = remember(anio) {
+        val currentYear = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR)
+        val base = ((currentYear + 1) downTo 2000).map { it.toString() }
+        if (anio.length == 4 && anio !in base) listOf(anio) + base else base
+    }
     var pendingTrimBitmap by remember { mutableStateOf<Bitmap?>(null) }
     var pendingCropBitmap by remember { mutableStateOf<Bitmap?>(null) }
     var cameraTempFile by remember { mutableStateOf<File?>(null) }
@@ -415,21 +423,60 @@ fun CardFormScreen(
                 }
             }
 
-            // Date (partial allowed)
+            // Date (partial allowed) — Year, Month, and Day dropdown menus
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(
-                    value = anio,
-                    onValueChange = { if (it.length <= 4 && it.all(Char::isDigit)) anio = it },
-                    label = { Text("Año") },
-                    placeholder = { Text("2024") },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    colors = fieldColors,
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.weight(1f)
-                )
+                // Year dropdown
+                Box(modifier = Modifier.weight(0.95f)) {
+                    Surface(
+                        onClick = { showYearMenu = true },
+                        shape = RoundedCornerShape(12.dp),
+                        color = palette.surface,
+                        border = BorderStroke(1.dp, palette.border),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(54.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(horizontal = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(
+                                text = anio.ifEmpty { "Año" },
+                                color = if (anio.isNotEmpty()) palette.textPrimary else palette.textMuted,
+                                fontSize = 13.sp,
+                                maxLines = 1
+                            )
+                            Icon(Icons.Filled.ExpandMore, contentDescription = null, tint = palette.textSecondary, modifier = Modifier.size(18.dp))
+                        }
+                    }
+                    DropdownMenu(
+                        expanded = showYearMenu,
+                        onDismissRequest = { showYearMenu = false },
+                        modifier = Modifier
+                            .background(palette.surface)
+                            .heightIn(max = 280.dp)
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text("Sin año", color = palette.textSecondary) },
+                            onClick = { anio = ""; showYearMenu = false }
+                        )
+                        yearOptions.forEach { y ->
+                            DropdownMenuItem(
+                                text = { Text(y, color = palette.textPrimary) },
+                                onClick = {
+                                    anio = y
+                                    showYearMenu = false
+                                }
+                            )
+                        }
+                    }
+                }
 
-                Box(modifier = Modifier.weight(1.2f)) {
+                // Month dropdown
+                Box(modifier = Modifier.weight(1.25f)) {
                     val mIdx = mes.toIntOrNull()
                     Surface(
                         onClick = { showMonthMenu = true },
@@ -438,13 +485,12 @@ fun CardFormScreen(
                         border = BorderStroke(1.dp, palette.border),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(top = 8.dp)
-                            .height(56.dp)
+                            .height(54.dp)
                     ) {
                         Row(
                             modifier = Modifier
                                 .fillMaxSize()
-                                .padding(horizontal = 12.dp),
+                                .padding(horizontal = 10.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
@@ -460,7 +506,9 @@ fun CardFormScreen(
                     DropdownMenu(
                         expanded = showMonthMenu,
                         onDismissRequest = { showMonthMenu = false },
-                        modifier = Modifier.background(palette.surface)
+                        modifier = Modifier
+                            .background(palette.surface)
+                            .heightIn(max = 280.dp)
                     ) {
                         DropdownMenuItem(
                             text = { Text("Sin mes", color = palette.textSecondary) },
@@ -478,18 +526,62 @@ fun CardFormScreen(
                     }
                 }
 
-                OutlinedTextField(
-                    value = dia,
-                    onValueChange = { if (it.length <= 2 && it.all(Char::isDigit)) dia = it },
-                    label = { Text("Día") },
-                    placeholder = { Text("15") },
-                    singleLine = true,
-                    enabled = mes.isNotEmpty(),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    colors = fieldColors,
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.weight(0.8f)
-                )
+                // Day dropdown
+                Box(modifier = Modifier.weight(0.85f)) {
+                    val dEnabled = mes.isNotEmpty()
+                    val dNum = dia.toIntOrNull()
+                    Surface(
+                        onClick = { if (dEnabled) showDayMenu = true },
+                        shape = RoundedCornerShape(12.dp),
+                        color = if (dEnabled) palette.surface else palette.surfaceAlt,
+                        border = BorderStroke(1.dp, palette.border),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(54.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(horizontal = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(
+                                text = if (dNum != null && dNum in 1..31) dNum.toString() else "Día",
+                                color = if (dEnabled && dNum != null) palette.textPrimary else palette.textMuted,
+                                fontSize = 13.sp,
+                                maxLines = 1
+                            )
+                            Icon(
+                                Icons.Filled.ExpandMore,
+                                contentDescription = null,
+                                tint = if (dEnabled) palette.textSecondary else palette.textMuted,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                    }
+                    DropdownMenu(
+                        expanded = showDayMenu,
+                        onDismissRequest = { showDayMenu = false },
+                        modifier = Modifier
+                            .background(palette.surface)
+                            .heightIn(max = 280.dp)
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text("Sin día", color = palette.textSecondary) },
+                            onClick = { dia = ""; showDayMenu = false }
+                        )
+                        for (d in 1..31) {
+                            DropdownMenuItem(
+                                text = { Text(d.toString(), color = palette.textPrimary) },
+                                onClick = {
+                                    dia = d.toString().padStart(2, '0')
+                                    showDayMenu = false
+                                }
+                            )
+                        }
+                    }
+                }
             }
 
             OutlinedTextField(

@@ -173,15 +173,22 @@ export function CardFormModal({ existing, catalog, onClose, onSave }: CardFormMo
               Fecha de lanzamiento
             </label>
             <div className="grid grid-cols-3 gap-2">
-              <input
-                type="number"
-                min={1990}
-                max={2100}
+              <select
                 value={anio}
                 onChange={(e) => setAnio(e.target.value)}
-                placeholder="Año"
-                className="min-h-[44px] rounded-lg border border-[#e2e8f0] dark:border-[#2a2a2a] bg-white dark:bg-[#141414] px-3 text-sm tabular-nums outline-none focus:border-[#0052cc]"
-              />
+                aria-label="Año"
+                className="min-h-[44px] rounded-lg border border-[#e2e8f0] dark:border-[#2a2a2a] bg-white dark:bg-[#141414] px-2 text-sm tabular-nums outline-none focus:border-[#0052cc]"
+              >
+                <option value="">Año</option>
+                {Array.from(
+                  { length: new Date().getFullYear() + 1 - 2000 + 1 },
+                  (_, i) => String(new Date().getFullYear() + 1 - i)
+                ).map((y) => (
+                  <option key={y} value={y}>
+                    {y}
+                  </option>
+                ))}
+              </select>
               <select
                 value={mes}
                 onChange={(e) => {

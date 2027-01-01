@@ -181,9 +181,12 @@ fun MainScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(44.dp)
-                        .padding(horizontal = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                        .padding(horizontal = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center
                 ) {
+                    // Slight left balance so the title remains near visual center
+                    Spacer(Modifier.width(18.dp))
                     IconButton(
                         onClick = onOpenStats,
                         modifier = Modifier.size(36.dp)
@@ -195,8 +198,7 @@ fun MainScreen(
                             modifier = Modifier.size(20.dp)
                         )
                     }
-                    // Extra spacer matches right side pair width so title stays nicely centered
-                    Spacer(Modifier.width(36.dp))
+                    Spacer(Modifier.width(10.dp))
                     Text(
                         text = "Coleccionista bip!",
                         color = Color.White,
@@ -205,10 +207,9 @@ fun MainScreen(
                         textAlign = TextAlign.Center,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier
-                            .weight(1f)
-                            .padding(horizontal = 4.dp)
+                        modifier = Modifier.padding(horizontal = 4.dp)
                     )
+                    Spacer(Modifier.width(10.dp))
                     IconButton(
                         onClick = { soloMode = !soloMode },
                         modifier = Modifier
